@@ -7,7 +7,16 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import suprimentos_snmp
-
+from alertas_impressora import (
+    agrupar_alertas_printer_mib,
+    decodificar_texto_snmp,
+    formatar_alertas_printer_mib,
+    mapear_descricoes_entradas_printer_mib,
+)
+from config.configuracoes import (
+    OID_DESCRICAO_ENTRADA_PAPEL,
+    OID_TABELA_ALERTAS_IMPRESSORA,
+)
 
 class AlertaTonerTests(unittest.TestCase):
     def setUp(self):
@@ -19,6 +28,15 @@ class AlertaTonerTests(unittest.TestCase):
         patch_alertas = patch.object(suprimentos_snmp, "toners_alertados", set())
         patch_alertas.start()
         self.addCleanup(patch_alertas.stop)
+        for nome in ("consultar_status_mensagem", "consultar_alertas_printer_mib"):
+            patch_consulta = patch.object(
+                suprimentos_snmp,
+                nome,
+                new_callable=AsyncMock,
+                return_value=[],
+            )
+            patch_consulta.start()
+            self.addCleanup(patch_consulta.stop)
         patch_logger = patch.object(suprimentos_snmp, "logger")
         patch_logger.start()
         self.addCleanup(patch_logger.stop)
@@ -125,6 +143,124 @@ class AlertaTonerTests(unittest.TestCase):
         self.assertEqual(
             sorted(chamada.args[0] for chamada in enviar.call_args_list),
             ["outros@example.invalid", "semed@example.invalid", "semed@example.invalid"],
+        )
+
+    def test_decodificar_texto_snmp_hex_e_texto(self):
+        self.assertEqual(decodificar_texto_snmp("Pronto."), "Pronto.")
+        self.assertEqual(decodificar_texto_snmp(""), "")
+        self.assertEqual(decodificar_texto_snmp(None), "")
+        # Hex para 'Toner não genuíno instalado.'
+        hex_msg = "0x546f6e6572206ec3a36f2067656e75c3ad6e6f20696e7374616c61646f2e"
+        self.assertEqual(decodificar_texto_snmp(hex_msg), "Toner não genuíno instalado.")
+
+    def test_eh_alerta_status_mensagem(self):
+        # Estados normais não devem ser alertas
+        for normal in ("Pronto.", "Pronto", "Em espera...", "Em espera", "Dormir", "Modo de suspensão", "Imprimindo..."):
+            self.assertFalse(suprimentos_snmp.eh_alerta_status_mensagem(normal), f"Falha para {normal}")
+        self.assertFalse(suprimentos_snmp.eh_alerta_status_mensagem(""))
+        self.assertFalse(suprimentos_snmp.eh_alerta_status_mensagem(None))
+
+        # Mensagens de alerta/erro devem retornar True
+        for alerta in ("Toner não genuíno instalado.", "Papel preso no cassete 1", "Substituir caixa de toner residual", "Tampa aberta", "Erro C0180"):
+            self.assertTrue(suprimentos_snmp.eh_alerta_status_mensagem(alerta), f"Falha para {alerta}")
+
+    def test_alertas_printer_mib_ignoram_avisos_especificos_de_papel_e_cassete(self):
+        prefixo_alertas = OID_TABELA_ALERTAS_IMPRESSORA
+        prefixo_entradas = OID_DESCRICAO_ENTRADA_PAPEL
+        varbinds_alertas = [
+            (f"{prefixo_alertas}.2.1.2", "5"),
+            (f"{prefixo_alertas}.3.1.2", "3"),
+            (f"{prefixo_alertas}.4.1.2", "8"),
+            (f"{prefixo_alertas}.5.1.2", "2"),
+            (f"{prefixo_alertas}.7.1.2", "808"),
+            (f"{prefixo_alertas}.8.1.2", ""),
+            (f"{prefixo_alertas}.7.1.3", "503"),
+            (f"{prefixo_alertas}.8.1.3", ""),
+            (f"{prefixo_alertas}.7.1.4", "808"),
+            (f"{prefixo_alertas}.8.1.4", ""),
+            (f"{prefixo_alertas}.5.1.4", "3"),
+            (f"{prefixo_alertas}.7.1.5", "801"),
+            (f"{prefixo_alertas}.5.1.5", "2"),
+            (f"{prefixo_alertas}.8.1.5", ""),
+            (f"{prefixo_alertas}.7.1.6", "809"),
+            (f"{prefixo_alertas}.5.1.6", "2"),
+            (f"{prefixo_alertas}.8.1.6", ""),
+        ]
+        varbinds_entradas = [
+            (f"{prefixo_entradas}.1.1", "MP Tray"),
+            (f"{prefixo_entradas}.1.2", "Cassette 1"),
+            (f"{prefixo_entradas}.1.3", "Cassette 2"),
+            (f"{prefixo_entradas}.1.5", "Cassette 1"),
+            (f"{prefixo_entradas}.1.6", "Cassette 1"),
+        ]
+
+        alertas = agrupar_alertas_printer_mib(varbinds_alertas)
+        descricoes = mapear_descricoes_entradas_printer_mib(
+            varbinds_entradas
+        )
+        mensagens = formatar_alertas_printer_mib(
+            alertas,
+            descricoes,
+        )
+        status = suprimentos_snmp.combinar_mensagens_status(
+            mensagens,
+            [
+                "Pronto.",
+                "Adicione papel ao cassete 1.",
+                "Adicione papel ao bandeja multiuso.",
+                "Cassete 1 ausente.",
+                "Troca de mídia solicitada no cassete 1.",
+                "Preparando para imprimir...",
+                "Bx cons. energia",
+            ],
+        )
+
+        self.assertEqual(mensagens, ["Adicione papel ao cassete 2."])
+        self.assertEqual(status, "Adicione papel ao cassete 2.")
+        self.assertEqual(
+            suprimentos_snmp.combinar_mensagens_status(
+                [],
+                [
+                    "Adicione papel ao cassete 1.",
+                    "Adicione papel ao bandeja multiuso.",
+                    "Cassete 1 ausente.",
+                    "Troca de mídia solicitada no cassete 1.",
+                    "Preparando para imprimir...",
+                    "Bx cons. energia",
+                ],
+            ),
+            "",
+        )
+        for mensagem in (
+            "Adicione papel ao cassete 1.",
+            "Adicione papel ao bandeja multiuso.",
+            "Cassete 1 ausente.",
+            "Troca de mídia solicitada no cassete 1.",
+            "Preparando para imprimir...",
+            "Bx cons. energia",
+        ):
+            self.assertFalse(suprimentos_snmp.eh_alerta_status_mensagem(mensagem))
+        self.assertTrue(suprimentos_snmp.eh_alerta_status_mensagem(status))
+        self.assertEqual(suprimentos_snmp.combinar_mensagens_status([], []), "")
+
+    def test_alertas_printer_mib_traduz_erros_e_ignora_estados_normais(self):
+        alertas = [
+            {"codigo": 8, "descricao": "", "indice_dispositivo": 1, "indice_grupo": 0},
+            {"codigo": 1112, "descricao": "", "indice_dispositivo": 1, "indice_grupo": 0},
+            {"codigo": 9999, "descricao": "", "indice_dispositivo": 1, "indice_grupo": 0},
+            {"codigo": 3, "descricao": "Tampa traseira aberta", "indice_dispositivo": 1, "indice_grupo": 0},
+            {"codigo": 507, "descricao": "", "indice_dispositivo": 1, "indice_grupo": 0},
+            {"codigo": 24, "descricao": "", "indice_dispositivo": 1, "indice_grupo": 0},
+            {"codigo": 1001, "descricao": "", "indice_dispositivo": 1, "indice_grupo": 0},
+        ]
+        self.assertEqual(
+            formatar_alertas_printer_mib(alertas, {}),
+            [
+                "Atolamento de papel.",
+                "Vida útil do cilindro esgotada.",
+                "Alerta ativo da impressora (código 9999).",
+                "Tampa traseira aberta",
+            ],
         )
 
 

@@ -307,6 +307,56 @@ class RelatorioImpressoesTests(unittest.TestCase):
         self.assertIsNone(item["categorias_cor"]["nivel_1"]["impressoes"])
         self.assertIn("alterado", item["categorias_cor"]["nivel_1"]["situacao"])
 
+    def test_separacao_por_pastas_saude_tesouro_educacao(self):
+        self.assertEqual(relatorio.classificar_pasta_setor("SEMSA"), "Saúde")
+        self.assertEqual(relatorio.classificar_pasta_setor("semsa"), "Saúde")
+        self.assertEqual(relatorio.classificar_pasta_setor("SEMED"), "Educação")
+        self.assertEqual(relatorio.classificar_pasta_setor("semed"), "Educação")
+        self.assertEqual(relatorio.classificar_pasta_setor("SEMAD"), "Tesouro")
+        self.assertEqual(relatorio.classificar_pasta_setor("SEFIN"), "Tesouro")
+        self.assertEqual(relatorio.classificar_pasta_setor("Outro"), "Tesouro")
+        self.assertEqual(relatorio.classificar_pasta_setor(None), "Tesouro")
+
+        itens_cad = [
+            cadastro(ip="10.0.0.1", patrimonio="P1", nome="UBS", serie="S1"),
+            cadastro(ip="10.0.0.2", patrimonio="P2", nome="Escola", serie="S2"),
+            cadastro(ip="10.0.0.3", patrimonio="P3", nome="Almoxarifado", serie="S3"),
+        ]
+        itens_cad[0]["grupo"] = "SEMSA"
+        itens_cad[1]["grupo"] = "SEMED"
+        itens_cad[2]["grupo"] = "SEMAD"
+
+        dados = relatorio.gerar_relatorio("2026-12", itens_cad)
+        pastas = {it["ip"]: it["pasta"] for it in dados["itens"]}
+        self.assertEqual(pastas["10.0.0.1"], "Saúde")
+        self.assertEqual(pastas["10.0.0.2"], "Educação")
+        self.assertEqual(pastas["10.0.0.3"], "Tesouro")
+        self.assertIn("Saúde", dados["totais_por_pasta"])
+        self.assertIn("Educação", dados["totais_por_pasta"])
+        self.assertIn("Tesouro", dados["totais_por_pasta"])
+        self.assertEqual(dados["totais_por_pasta"]["Saúde"]["quantidade_equipamentos"], 1)
+        self.assertEqual(dados["totais_por_pasta"]["Educação"]["quantidade_equipamentos"], 1)
+        self.assertEqual(dados["totais_por_pasta"]["Tesouro"]["quantidade_equipamentos"], 1)
+
+        usuario = {"id": 1, "nome": "Admin", "usuario": "admin",
+                   "administrador": True, "permissoes": [], "ativo": True}
+        cliente = app.app.test_client()
+        with cliente.session_transaction() as sessao:
+            sessao["presenca_atualizada_em"] = time()
+        with patch.object(app, "_obter_usuario_atual", return_value=usuario), \
+             patch.object(app, "_cadastros_para_relatorio_impressoes", return_value=itens_cad):
+            resp = cliente.get("/api/relatorio-impressoes/excel?mes=2026-12")
+            self.assertEqual(resp.status_code, 200)
+            wb = openpyxl.load_workbook(BytesIO(resp.data))
+            self.assertIn("Todas", wb.sheetnames)
+            self.assertIn("Saúde", wb.sheetnames)
+            self.assertIn("Tesouro", wb.sheetnames)
+            self.assertIn("Educação", wb.sheetnames)
+            self.assertEqual(wb["Todas"].max_row, 8)  # 5 cabeçalhos + 3 itens
+            self.assertEqual(wb["Saúde"].max_row, 6)  # 5 cabeçalhos + 1 item
+            self.assertEqual(wb["Educação"].max_row, 6)  # 5 cabeçalhos + 1 item
+            self.assertEqual(wb["Tesouro"].max_row, 6)  # 5 cabeçalhos + 1 item
+
 
 class ContadoresCorKyoceraTests(unittest.TestCase):
     def test_interpreta_copias_e_impressoes_por_nivel(self):

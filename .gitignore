@@ -20,6 +20,7 @@
 /impressoras_*.json
 /.relatorio_locais_equivalentes.json
 /Untitled-1.txt
+/configuracoes.py
 
 # Pastas de configuração (ex.: configurações do editor ou do projeto)
 /configuracaoes.py
@@ -68,6 +69,10 @@ MANIFEST
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
+
+# Pastas de configuração (ex.: configurações do editor ou do projeto)
+configuracao/
+
 
 # Unit test / coverage reports
 htmlcov/

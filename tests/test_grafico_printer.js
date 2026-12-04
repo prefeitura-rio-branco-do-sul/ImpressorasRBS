@@ -38,7 +38,10 @@ function criarGrafico(relatorios) {
         createElement: tipo => new Elemento(tipo),
         createElementNS: (_, tipo) => new Elemento(tipo)
     };
-    const codigo = fs.readFileSync(path.join(__dirname, "..", "static", "js", "script.js"), "utf8");
+    const caminhoArquivo = fs.existsSync(path.join(__dirname, "..", "static", "js", "relatorio-printer.js"))
+        ? path.join(__dirname, "..", "static", "js", "relatorio-printer.js")
+        : path.join(__dirname, "..", "static", "js", "script.js");
+    const codigo = fs.readFileSync(caminhoArquivo, "utf8");
     const inicio = codigo.indexOf("function mostrarGraficoHistoricoPrinter()");
     const fim = codigo.indexOf("function mostrarComparacaoPrinter()", inicio);
     assert.ok(inicio >= 0 && fim > inicio);

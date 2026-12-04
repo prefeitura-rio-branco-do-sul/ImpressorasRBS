@@ -1,0 +1,37 @@
+<template id="tpl-historico-abas">
+    <div class="historico-abas" role="tablist" aria-label="Categorias do histórico">
+        <button
+            id="barra-entradas"
+            class="historico-aba"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="historico-painel-entradas"
+            data-aba="entradas">
+            <span>Entradas</span>
+            <span class="historico-aba-contagem" data-contagem="entradas"></span>
+        </button>
+        <button
+            id="barra-saidas"
+            class="historico-aba"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="historico-painel-saidas"
+            data-aba="saidas">
+            <span>Saídas</span>
+            <span class="historico-aba-contagem" data-contagem="saidas"></span>
+        </button>
+        <button
+            id="barra-geral"
+            class="historico-aba ativa"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="historico-painel-geral"
+            data-aba="geral">
+            <span>Geral</span>
+            <span class="historico-aba-contagem" data-contagem="geral"></span>
+        </button>
+    </div>
+</template>

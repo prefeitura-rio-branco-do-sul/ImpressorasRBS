@@ -139,6 +139,8 @@ class TonersSemChipTests(unittest.TestCase):
              patch.object(suprimentos_snmp, "carregar_planilha", return_value=cadastro), \
              patch.object(suprimentos_snmp, "consultar_suprimentos_e_presenca", new_callable=AsyncMock, return_value=(["Black"], MODELO)), \
              patch.object(suprimentos_snmp, "consultar", new_callable=AsyncMock, side_effect=[["100"], ["5"]]), \
+             patch.object(suprimentos_snmp, "consultar_status_mensagem", new_callable=AsyncMock, return_value=[]), \
+             patch.object(suprimentos_snmp, "consultar_alertas_printer_mib", new_callable=AsyncMock, return_value=[]), \
              patch.object(suprimentos_snmp, "consultar_contador_paginas", new_callable=AsyncMock, return_value={"contador": 250, "oid": "1.2.3"}), \
              patch.object(suprimentos_snmp, "registrar_nivel_toner") as registrar, \
              patch.object(suprimentos_snmp, "enviar_email_toner") as email:

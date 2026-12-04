@@ -13,6 +13,8 @@
             <script src="https://cdn.tailwindcss.com"></script>
             
             <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.21">
+            <link rel="stylesheet" href="{{ url_for('static', filename='css/relatorio-printer.css') }}?v=1">
+            <link rel="stylesheet" href="{{ url_for('static', filename='css/toners-baixos.css') }}?v=1">
         <!--=========================================================
         CONFIGURAÇÃO GERAL
         ========================================================= -->
@@ -47,20 +49,7 @@
         </div>
     </div>
  
-    <!-- BARRA DE PESQUISA -->
-    <div
-        onclick="focarPesquisa()"
-        title="Pesquisar impressora"
-        class="mx-4 mb-5 flex h-10 shrink-0 cursor-text items-center gap-2 rounded-lg bg-white/10 px-3 text-white/60 ring-1 ring-white/10 transition focus-within:bg-white/15 focus-within:ring-white/30
-               [.menu-recolhido_&]:mx-auto [.menu-recolhido_&]:w-10 [.menu-recolhido_&]:cursor-pointer [.menu-recolhido_&]:justify-center [.menu-recolhido_&]:px-0 [.menu-recolhido_&]:hover:bg-white/15">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input
-            type="text"
-            id="pesquisa"
-            placeholder="Pesquisar impressora"
-            onkeyup="pesquisarImpressoras()"
-            class="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-white outline-none placeholder:text-white/60 [.menu-recolhido_&]:hidden">
-    </div>
+    {% include "buttons/barra_pesquisa_impressoras.html" %}
  
     <!-- LISTA DE BOTÕES -->
     <nav class="menu-botoes flex-1 space-y-5 px-3
@@ -70,12 +59,7 @@
         <div class="space-y-0.5">
             <p class="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/45 [.menu-recolhido_&]:hidden">Monitoramento</p>
  
-            <button class="item-menu group/item relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#0a4527] aria-pressed:shadow-sm [&.is-active]:bg-white [&.is-active]:font-semibold [&.is-active]:text-[#0a4527] [.menu-recolhido_&]:justify-center [.menu-recolhido_&]:px-0"
-                data-permissoes="monitor.view" data-secao="impressoras" onclick="alternarSecaoMenu('impressoras', abrirImpressoras)" type="button" title="Impressoras" aria-pressed="false">
-                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>
-                <span class="item-menu-texto truncate [.menu-recolhido_&]:hidden">Impressoras</span>
-                <span data-contador="total-impressoras" class="ml-auto text-xs text-white/50 group-aria-pressed/item:text-[#0a4527]/60 [.menu-recolhido_&]:hidden"></span>
-            </button>
+            {% include "buttons/botao_menu_impressoras.html" %}
 
             <button class="item-menu group/item relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#0a4527] aria-pressed:shadow-sm [&.is-active]:bg-white [&.is-active]:font-semibold [&.is-active]:text-[#0a4527] [.menu-recolhido_&]:justify-center [.menu-recolhido_&]:px-0"
                 data-permissoes="monitor.view" data-secao="offline" onclick="alternarSecaoMenu('offline', carregar_offline)" type="button" title="Offline" aria-pressed="false">
@@ -86,19 +70,17 @@
                            [.menu-recolhido_&]:absolute [.menu-recolhido_&]:right-2.5 [.menu-recolhido_&]:top-2 [.menu-recolhido_&]:h-2.5 [.menu-recolhido_&]:w-2.5 [.menu-recolhido_&]:p-0 [.menu-recolhido_&]:text-[0px] [.menu-recolhido_&]:ring-2 [.menu-recolhido_&]:ring-[#0a4527]"></span>
             </button>
  
-            <button class="item-menu group/item relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#0a4527] aria-pressed:shadow-sm [&.is-active]:bg-white [&.is-active]:font-semibold [&.is-active]:text-[#0a4527] [.menu-recolhido_&]:justify-center [.menu-recolhido_&]:px-0"
-                data-permissoes="monitor.view" data-secao="toners-baixos" onclick="alternarSecaoMenu('toners-baixos', mostrarTonerBaixo)" type="button" title="Toners baixos" aria-pressed="false">
-                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
-                <span class="item-menu-texto truncate [.menu-recolhido_&]:hidden">Toners baixos</span>
-                <span data-contador="toner-baixo" data-alerta
-                    class="ml-auto hidden rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950
-                           [.menu-recolhido_&]:absolute [.menu-recolhido_&]:right-2.5 [.menu-recolhido_&]:top-2 [.menu-recolhido_&]:h-2.5 [.menu-recolhido_&]:w-2.5 [.menu-recolhido_&]:p-0 [.menu-recolhido_&]:text-[0px] [.menu-recolhido_&]:ring-2 [.menu-recolhido_&]:ring-[#0a4527]"></span>
-            </button>
+            {% include "buttons/botao_menu_toners_baixos.html" %}
  
+            {% include "buttons/botao_menu_toners_nao_confiaveis.html" %}
+
             <button class="item-menu group/item relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#0a4527] aria-pressed:shadow-sm [&.is-active]:bg-white [&.is-active]:font-semibold [&.is-active]:text-[#0a4527] [.menu-recolhido_&]:justify-center [.menu-recolhido_&]:px-0"
-                data-permissoes="monitor.view" data-secao="toners-nao-confiaveis" onclick="alternarSecaoMenu('toners-nao-confiaveis', mostrarTonersNaoConfiaveis)" type="button" title="Toners não confiáveis" aria-pressed="false">
-                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-                <span class="item-menu-texto truncate [.menu-recolhido_&]:hidden">Toners não confiáveis</span>
+                data-permissoes="monitor.view" data-secao="alertas" onclick="alternarSecaoMenu('alertas', mostrarAlertasMensagem)" type="button" title="Alertas do visor" aria-pressed="false">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span class="item-menu-texto truncate [.menu-recolhido_&]:hidden">Alertas</span>
+                <span data-contador="total-alertas-mensagem" data-alerta
+                    class="ml-auto hidden rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white
+                           [.menu-recolhido_&]:absolute [.menu-recolhido_&]:right-2.5 [.menu-recolhido_&]:top-2 [.menu-recolhido_&]:h-2.5 [.menu-recolhido_&]:w-2.5 [.menu-recolhido_&]:p-0 [.menu-recolhido_&]:text-[0px] [.menu-recolhido_&]:ring-2 [.menu-recolhido_&]:ring-[#0a4527]"></span>
             </button>
         </div>
  
@@ -115,11 +97,7 @@
                 <span class="item-menu-texto truncate [.menu-recolhido_&]:hidden">Estoque</span>
             </button>
  
-            <button class="item-menu group/item relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#0a4527] aria-pressed:shadow-sm [&.is-active]:bg-white [&.is-active]:font-semibold [&.is-active]:text-[#0a4527] [.menu-recolhido_&]:justify-center [.menu-recolhido_&]:px-0"
-                data-permissoes="history.view" data-secao="historico" onclick="alternarSecaoMenu('historico', mostrarhistorico)" type="button" title="Histórico" aria-pressed="false">
-                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v7h7"/></svg>
-                <span class="item-menu-texto truncate [.menu-recolhido_&]:hidden">Histórico</span>
-            </button>
+            {% include "buttons/botao_menu_historico.html" %}
  
         </div>
 
@@ -137,7 +115,7 @@
             </button>
 
             <button class="item-menu group/item relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#0a4527] aria-pressed:shadow-sm [&.is-active]:bg-white [&.is-active]:font-semibold [&.is-active]:text-[#0a4527] [.menu-recolhido_&]:justify-center [.menu-recolhido_&]:px-0"
-                data-permissoes="report.analyze report.approve" data-secao="relatorio-printer" onclick="alternarSecaoMenu('relatorio-printer', abrirRelatorioPrinter)" type="button" title="Conferir relatório PRINTER" aria-pressed="false">
+                data-permissoes="report.analyze report.approve" data-secao="relatorio-printer" type="button" title="Conferir relatório PRINTER" aria-pressed="false">
                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>
                 <span class="item-menu-texto truncate [.menu-recolhido_&]:hidden">Relatório PRINTER</span>
             </button>
@@ -151,17 +129,7 @@
             <span>Atualizado: <span data-horario-menu></span></span>
         </div>
  
-        <button
-            id="btn-toggle-menu"
-            onclick="alternarMenu()"
-            type="button"
-            title="Recolher menu lateral"
-            aria-label="Recolher menu lateral"
-            aria-expanded="true"
-            class="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-[13px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white">
-            <svg class="h-4 w-4 transition-transform [.menu-recolhido_&]:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
-            <span class="texto-toggle [.menu-recolhido_&]:hidden">Recolher menu</span>
-        </button>
+        {% include "buttons/botao_recolher_menu.html" %}
     </div>
  
     <!-- Botão de abrir o menu no celular -->
@@ -218,146 +186,11 @@
             ====================================================== -->
 
             <div class="cartoes" data-permissoes="monitor.view">
-
-            <!-- TOTAL DE IMPRESSORAS -->
-                <button type="button" class="cartao cartao-total" onclick="abrirListaGrafico(null, 'todos')" aria-label="Ver todas as impressoras">
-
-                    <img width="40" height="40" src="https://img.icons8.com/fluency-systems-regular/48/print.png" alt="print"/>
-                    
-                    <div class="cartao-conteudo">
-
-                        <div class="cartao-titulo">
-                            TOTAL DE IMPRESSORAS
-                        </div>
-
-                        <div
-                            class="numero"
-                            id="total-impressoras">
-                            0
-                        </div>
-
-                        <div class="cartao-subtitulo">
-                            Equipamentos cadastrados
-                        </div>
-
-                    </div>
-
-                </button>
-
-
-                <!-- ONLINE -->
-                <button type="button" class="cartao cartao-online" onclick="abrirListaGrafico(null, 'Online')" aria-label="Ver impressoras online">
-
-                   <img width="40" height="40" src="https://img.icons8.com/parakeet-line/48/online.png" alt="online"/>
-
-                    <div class="cartao-conteudo">
-
-                        <div class="cartao-titulo">
-                            ONLINE
-                        </div>
-
-                        <div
-                            class="numero"
-                            id="online-impressoras">
-                            0
-                        </div>
-
-                        <div class="cartao-subtitulo">
-                            Equipamentos funcionando
-                        </div>
-
-                    </div>
-
-                </button>
-
-
-                <!-- OFFLINE -->
-                <button type="button" class="cartao cartao-offline" onclick="abrirListaGrafico(null, 'Offline')" aria-label="Ver impressoras offline">
-
-                    <img width="40" height="40" src="https://img.icons8.com/ios/50/offline.png" alt="offline"/>
-
-                    <div class="cartao-conteudo">
-
-                        <div class="cartao-titulo">
-                            OFFLINE
-                        </div>
-
-                        <div
-                            class="numero"
-                            id="offline-impressoras">
-                            0
-                        </div>
-
-                        <div class="cartao-subtitulo">
-                            Equipamentos sem resposta
-                        </div>
-
-                    </div>
-
-                </button>
-
-
-                <!-- TONER BAIXO -->
-                <button type="button" class="cartao cartao-toner" onclick="abrirListaTonerBaixoPainel()" aria-label="Ver impressoras com toner baixo">
-
-                    <img width="40" height="40" src="https://img.icons8.com/fluency-systems-filled/48/fill-color.png" alt="fill-color"/>
-
-                    <div class="cartao-conteudo">
-
-                        <div class="cartao-titulo">
-                            TONER BAIXO
-                        </div>
-
-                        <div
-                            class="numero"
-                            id="toner-baixo">
-                            —
-                        </div>
-
-                        <div class="cartao-subtitulo">
-                            Atenção necessária
-                        </div>
-
-                    </div>
-
-                </button>
-
+{% include "buttons/cartoes_indicadores_topo.html" %}
             </div>
 
             <section class="graficos-painel" data-permissoes="monitor.view" aria-label="Gráficos do monitoramento">
-                <article class="grafico-card grafico-situacao">
-                    <div class="grafico-cabecalho">
-                        <h3>Situação agora</h3>
-                        <p>Impressoras online e offline no momento</p>
-                    </div>
-                    <div class="grafico-rosca-wrap">
-                        <div
-                            class="grafico-rosca"
-                            id="grafico-rosca"
-                            role="img"
-                            onclick="abrirStatusGrafico(event)"
-                            aria-label="Aguardando dados das impressoras">
-                            <div class="grafico-rosca-centro">
-                                <strong id="percentual-online">0%</strong>
-                                <span>online</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="grafico-legenda">
-                        <button type="button" onclick="abrirListaGrafico(null, 'Online')" aria-label="Ver impressoras online"><i class="legenda-online"></i>Online: <strong id="legenda-online">0</strong></button>
-                        <button type="button" onclick="abrirListaGrafico(null, 'Offline')" aria-label="Ver impressoras offline"><i class="legenda-offline"></i>Offline: <strong id="legenda-offline">0</strong></button>
-                    </div>
-                </article>
-
-                <article class="grafico-card grafico-setores">
-                    <div class="grafico-cabecalho">
-                        <h3>Impressoras por setor</h3>
-                        <p id="subtitulo-setores">Setores com mais impressoras</p>
-                    </div>
-                    <div id="grafico-setores" class="barras-setores" aria-live="polite">
-                        <p class="grafico-vazio">Aguardando coleta dos equipamentos...</p>
-                    </div>
-                </article>
+{% include "buttons/graficos_painel_impressoras.html" %}
             </section>
 
             <section id="grafico-printer-inicio" data-permissoes="report.analyze" class="grafico-card mb-6" aria-labelledby="titulo-grafico-printer-inicio">
@@ -862,96 +695,97 @@
                 </form>
                 <p id="status-relatorio-impressoes" class="mt-4 text-sm" role="status"></p>
                 <div id="resultado-relatorio-impressoes" class="mt-4" hidden>
+                    <!-- Pastas de setores do relatório -->
+                    <div class="mb-4 flex flex-wrap items-center gap-2" role="tablist" aria-label="Pastas do relatório">
+                        <button type="button" id="aba-relatorio-todas" onclick="filtrarPastaRelatorio('todas')" aria-pressed="true"
+                            class="botao-pasta-relatorio flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 aria-pressed:border-[#0a4527] aria-pressed:bg-[#0a4527] aria-pressed:text-white">
+                            <span>📁 Todas</span>
+                            <span id="contagem-relatorio-todas" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-800">0</span>
+                        </button>
+                        <button type="button" id="aba-relatorio-saude" onclick="filtrarPastaRelatorio('Saúde')" aria-pressed="false"
+                            class="botao-pasta-relatorio flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 aria-pressed:border-[#0a4527] aria-pressed:bg-[#0a4527] aria-pressed:text-white">
+                            <span>📁 Saúde</span>
+                            <span id="contagem-relatorio-saude" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-800">0</span>
+                        </button>
+                        <button type="button" id="aba-relatorio-tesouro" onclick="filtrarPastaRelatorio('Tesouro')" aria-pressed="false"
+                            class="botao-pasta-relatorio flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 aria-pressed:border-[#0a4527] aria-pressed:bg-[#0a4527] aria-pressed:text-white">
+                            <span>📁 Tesouro</span>
+                            <span id="contagem-relatorio-tesouro" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-800">0</span>
+                        </button>
+                        <button type="button" id="aba-relatorio-educacao" onclick="filtrarPastaRelatorio('Educação')" aria-pressed="false"
+                            class="botao-pasta-relatorio flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 aria-pressed:border-[#0a4527] aria-pressed:bg-[#0a4527] aria-pressed:text-white">
+                            <span>📁 Educação</span>
+                            <span id="contagem-relatorio-educacao" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-800">0</span>
+                        </button>
+                    </div>
+
                     <p id="resumo-relatorio-impressoes" class="mb-4 text-sm font-semibold text-gray-700"></p>
                     <div class="overflow-x-auto rounded-xl border border-gray-200">
                         <table class="w-full border-collapse text-sm [&_th]:border-b [&_th]:bg-gray-50 [&_th]:p-3 [&_th]:text-left [&_td]:border-b [&_td]:p-3">
-                            <thead><tr><th>Local / modelo</th><th>Setor / patrimônio</th><th>Contador inicial</th><th>Contador final</th><th>Impressões</th><th>Situação</th><th>P&amp;B</th><th>Cor nível 1</th><th>Cor nível 2</th><th>Cor nível 3</th><th>Leituras de cor</th></tr></thead>
+                            <thead><tr><th>Local / modelo</th><th>Pasta / Setor / patrimônio</th><th>Contador inicial</th><th>Contador final</th><th>Impressões</th><th>Situação</th><th>P&amp;B</th><th>Cor nível 1</th><th>Cor nível 2</th><th>Cor nível 3</th><th>Leituras de cor</th></tr></thead>
                             <tbody id="corpo-relatorio-impressoes"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <section id="area-relatorio-printer" data-permissoes="report.analyze report.approve" class="area-relatorio-printer" style="display: none;" aria-labelledby="titulo-relatorio-printer">
-                <div class="cabecalho-lista">
-                    <h3 id="titulo-relatorio-printer">Conferir relatório PRINTER</h3>
-                    <p class="descricao-secao">
-                        Envie o PDF mensal para comparar números de série e locais com o cadastro atual.
-                        Correções e novas inclusões só serão aplicadas após sua aprovação; o arquivo original será preservado.
-                        Se a série mudou e o IP permaneceu, confirme a substituição para manter o cadastro sem alterações e mencioná-la no e-mail.
-                        Nenhum e-mail será enviado automaticamente.
-                    </p>
+            {% include "relatorio_printer.html" %}
+
+            <!-- ======================================================
+                ÁREA DE ALERTAS DE STATUS DA MENSAGEM
+            ====================================================== -->
+
+            <section id="area-alertas-mensagem" data-permissoes="monitor.view" class="mb-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm" style="display: none;" aria-labelledby="titulo-alertas-mensagem">
+                <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h3 id="titulo-alertas-mensagem" class="text-xl font-bold tracking-tight text-gray-900">Alertas de Status da Mensagem</h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Monitoramento em tempo real de mensagens de erro e avisos exibidos no visor e na barra "Status da mensagem" da página web das impressoras via SNMP.
+                        </p>
+                    </div>
+                    <div>
+                        <span id="badge-resumo-alertas-mensagem" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                            Nenhum alerta ativo
+                        </span>
+                    </div>
                 </div>
 
-                <div class="formulario-relatorio-printer">
-                    <label for="arquivo-relatorio-printer">Relatório mensal em PDF</label>
-                    <div class="acoes-relatorio-printer">
+                <!-- Campo de busca de alertas -->
+                <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <label class="flex h-10 w-full cursor-text items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-gray-400 focus-within:border-[#0b5cab] focus-within:ring-4 focus-within:ring-[#0b5cab]/10 sm:w-80">
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                         <input
-                            type="file"
-                            id="arquivo-relatorio-printer"
-                            multiple
-                            accept=".pdf,application/pdf"
-                            onchange="limparSubstituicoesRelatorio()"
-                            aria-describedby="ajuda-relatorio-printer">
-                        <button
-                            type="button"
-                            id="botao-analisar-relatorio"
-                            class="botao-analisar-relatorio"
-                            onclick="analisarRelatorioPrinter()">
-                            Analisar relatório
-                        </button>
-                    </div>
-                    <p id="ajuda-relatorio-printer" class="ajuda-relatorio-printer">
-                        Selecione um ou mais PDFs pesquisáveis (até 10 MB no total). A análise não salva os arquivos; use a opção de histórico abaixo.
-                    </p>
-                    <p id="erro-relatorio-printer" class="erro-relatorio-printer" role="alert" hidden></p>
-                    <p id="status-aprovacao-relatorio" class="status-aprovacao-relatorio" role="status" hidden></p>
-                    <div id="avisos-arquivos-relatorio" class="avisos-arquivos-relatorio" role="alert" hidden></div>
+                            type="search"
+                            id="busca-alertas-mensagem"
+                            placeholder="Buscar por impressora, setor ou mensagem"
+                            oninput="filtrarAlertasMensagem(this.value)"
+                            class="min-w-0 flex-1 border-0 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400">
+                    </label>
                 </div>
 
-                <div class="mt-8 border-t border-gray-200 pt-6">
-                    <h4 class="text-lg font-bold">Histórico e comparação de consumo PRINTER</h4>
-                    <p class="mt-2 text-sm text-gray-600">Salve um PDF por vez para Saúde, Tesouro ou Educação. O total soma cópias e impressões P&amp;B e coloridas; scanner e página/metro linear não entram. O PDF e os dados ficam no banco do sistema, sem criptografia adicional.</p>
-                    <form id="form-historico-printer" class="mt-4 flex flex-wrap items-end gap-3" onsubmit="salvarHistoricoPrinter(event)">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                        <label class="grid gap-1 text-sm font-semibold">PDF do relatório
-                            <input type="file" name="relatorio" accept=".pdf,application/pdf" required>
-                        </label>
-                        <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">Salvar no histórico</button>
-                    </form>
-                    <p id="status-historico-printer" class="mt-3 text-sm" role="status"></p>
-                    <div class="mt-4 flex flex-wrap gap-3">
-                        <label class="grid gap-1 text-sm font-semibold">Primeiro mês
-                            <select id="comparar-printer-a" onchange="mostrarComparacaoPrinter()" class="rounded-lg border border-gray-300 p-2"></select>
-                        </label>
-                        <label class="grid gap-1 text-sm font-semibold">Segundo mês
-                            <select id="comparar-printer-b" onchange="mostrarComparacaoPrinter()" class="rounded-lg border border-gray-300 p-2"></select>
-                        </label>
-                    </div>
-                    <div class="mt-4 overflow-x-auto">
-                        <table class="w-full border-collapse text-sm [&_th]:border-b [&_th]:p-2 [&_th]:text-left [&_td]:border-b [&_td]:p-2">
-                            <thead><tr><th>Setor</th><th>Primeiro mês</th><th>Segundo mês</th><th>Diferença</th></tr></thead>
-                            <tbody id="comparacao-printer"></tbody>
-                        </table>
-                    </div>
-                    <h5 class="mt-5 font-semibold">Relatórios salvos</h5>
-                    <ul id="lista-historico-printer" class="mt-2 space-y-2 text-sm"></ul>
-                </div>
-
-                <div id="resultado-relatorio-printer" class="resultado-relatorio-printer" hidden>
-                    <div id="resumo-relatorio-printer" class="resumo-relatorio-printer" aria-live="polite"></div>
-                    <div id="lista-divergencias-printer" class="lista-divergencias-printer"></div>
-                    <div class="email-relatorio-printer">
-                        <h4>Modelo de e-mail</h4>
-                        <label for="assunto-email-printer">Assunto</label>
-                        <input id="assunto-email-printer" type="text" readonly>
-                        <label for="corpo-email-printer">Mensagem</label>
-                        <textarea id="corpo-email-printer" rows="14" readonly></textarea>
-                        <button type="button" onclick="copiarEmailPrinter()">
-                            Copiar e-mail
-                        </button>
-                        <span id="status-copiar-email-printer" role="status"></span>
-                    </div>
+                <div class="overflow-x-auto rounded-xl border border-gray-200">
+                    <table class="w-full border-collapse text-sm
+                        [&_th]:!px-4 [&_th]:!py-3 [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-gray-200 [&_th]:bg-gray-50 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:text-gray-500
+                        [&_td]:!px-4 [&_td]:!py-3.5 [&_td]:border-b [&_td]:border-gray-100 [&_td]:bg-white [&_td]:text-gray-600
+                        [&_tbody_tr:last-child_td]:border-b-0 [&_tbody_tr:hover_td]:bg-gray-50">
+                        <thead>
+                            <tr>
+                                <th>Impressora / Local</th>
+                                <th>Setor</th>
+                                <th>Modelo</th>
+                                <th>IP</th>
+                                <th>Status da mensagem (Visor)</th>
+                                <th class="text-right">Página web</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela-alertas-mensagem">
+                            <tr>
+                                <td colspan="6" class="text-center py-6 text-gray-500">
+                                    Nenhum alerta ou erro detectado no momento. Todas as impressoras online estão operando normalmente.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
 
@@ -973,26 +807,7 @@
                 </div>
 
 
-                <div class="pastas">
-
-                    {% for grupo in grupos %}
-
-                    <button
-                        type="button"
-                        class="pastas"
-                        onclick="abrirPastas('{{ grupo }}')">
-
-                        📁
-
-                        <br>
-
-                        {{ grupo }}
-
-                    </button>
-
-                    {% endfor %}
-
-                </div>
+{% include "buttons/botoes_pastas_setores.html" %}
             </div>
 
             <!--======================================================
@@ -1005,13 +820,7 @@
 
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <h3 id="titulo-grupo">Todas as impressoras</h3>
-                        <button
-                            type="button"
-                            data-permissoes="printers.edit"
-                            onclick="abrirCadastroImpressora()"
-                            class="inline-flex items-center gap-2 rounded-lg bg-[#0a4527] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#08391f]">
-                            Cadastrar impressora
-                        </button>
+                        {% include "buttons/botao_cadastrar_impressora.html" %}
                     </div>
                     <p class="descricao-secao" id="descricao-grupo"></p>
                     <p
@@ -1021,27 +830,7 @@
                         aria-live="polite"
                         hidden></p>
 
-                    <div class="filtros-impressoras" aria-label="Filtros de impressoras">
-                        <label class="campo-busca-lista">
-                            <span class="sr-only">Buscar impressora</span>
-                            <input
-                                type="search"
-                                id="filtro-impressoras"
-                                placeholder="Buscar por nome, IP ou patrimônio"
-                                oninput="filtrarTabelaDashboard()">
-                        </label>
-                        <label class="campo-setor-lista">
-                            <span class="sr-only">Filtrar por setor</span>
-                            <select id="filtro-setor" onchange="filtrarTabelaDashboard()">
-                                <option value="">Todos os setores</option>
-                            </select>
-                        </label>
-                        <div class="filtro-status" role="group" aria-label="Filtrar por status">
-                            <button type="button" class="is-selected" data-filtro-status="todos" aria-pressed="true" onclick="definirFiltroStatus('todos', this)">Todas</button>
-                            <button type="button" data-filtro-status="Online" aria-pressed="false" onclick="definirFiltroStatus('Online', this)">Online</button>
-                            <button type="button" data-filtro-status="Offline" aria-pressed="false" onclick="definirFiltroStatus('Offline', this)">Offline</button>
-                        </div>
-                    </div>
+{% include "buttons/filtros_tabela_impressoras.html" %}
 
 
 
@@ -1149,10 +938,6 @@
                                 tabindex="0"
 
                                 aria-label="Abrir ficha de {{ impressora.nome_planilha or impressora.modelo }}"
-
-                                onclick="abrirFichaImpressora(this)"
-
-                                onkeydown="abrirFichaImpressoraComTeclado(event, this)"
 
                             >
 
@@ -1477,12 +1262,81 @@
                 src="{{ url_for('static', filename='js/api.js') }}?v=1.0">
             </script>
             <script
-                src="{{ url_for('static', filename='js/script.js') }}?v=4.60">
+                src="{{ url_for('static', filename='js/script.js') }}?v=4.65">
             </script>
-            <script src="{{ url_for('static', filename='js/impressoras.js') }}?v=3">  
+            <script
+                src="{{ url_for('static', filename='js/buttons/botao-recolher-menu.js') }}?v=1">
+            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/barra-pesquisa-impressoras.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botao-menu-toners-nao-confiaveis.js') }}?v=1">
+                            </script>
+                            {% include "buttons/abas_historico_movimentacoes.html" %}
+            {% include "historico/area_historico_movimentacoes.html" %}
+            {% include "historico/tabelas_historico_movimentacoes.html" %}
+            <script
+                src="{{ url_for('static', filename='js/historico/criar-tabela-historico-movimentacoes.js') }}?v=1">
+            </script>
+            <script
+                src="{{ url_for('static', filename='js/historico/criar-secao-historico-movimentacoes.js') }}?v=1">
+            </script>
+            <script
+                src="{{ url_for('static', filename='js/historico/montar-area-historico-movimentacoes.js') }}?v=1">
+            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/abas-historico-movimentacoes.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botao-menu-historico.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botao-menu-impressoras.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botoes-pastas-setores.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botao-cadastrar-impressora.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botao-fechar-ficha-impressora.js') }}?v=2">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/linha-tabela-ficha-impressora.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botao-fechar-edicao-impressora.js') }}?v=2">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/formulario-edicao-impressora.js') }}?v=2">
+                            </script>
+                            {% include "buttons/botoes_acoes_linha_impressora.html" %}
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/botoes-acoes-linha-impressora.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/cartoes-indicadores-topo.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/filtros-tabela-impressoras.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/graficos-painel-impressoras.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/relatorio-printer.js') }}?v=1">
+                            </script>
+                            <script
+                                src="{{ url_for('static', filename='js/buttons/toners-baixos.js') }}?v=1">
+                            </script>
+            <script src="{{ url_for('static', filename='js/impressoras.js') }}?v=4">  
 
             </script>
             
+            <span id="total-alertas-mensagem" hidden>0</span>
+
             <!-- CONTADORES DO MENU -->
             <script>
             (function () {
@@ -1504,7 +1358,7 @@
                     if (horario && destino) destino.textContent = horario.textContent.trim();
                 }
 
-                ['total-impressoras', 'offline-impressoras', 'toner-baixo', 'horario'].forEach(function (id) {
+                ['total-impressoras', 'offline-impressoras', 'toner-baixo', 'total-alertas-mensagem', 'horario'].forEach(function (id) {
                     var el = document.getElementById(id);
                     if (el) new MutationObserver(sincronizar).observe(el, { childList: true, characterData: true, subtree: true });
                 });
@@ -1526,11 +1380,7 @@
                     <p>Detalhes do equipamento</p>
                     <h2 id="ficha-impressora-titulo">Impressora</h2>
                 </div>
-                <button
-                    type="button"
-                    class="ficha-impressora-fechar"
-                    onclick="fecharFichaImpressora()"
-                    aria-label="Fechar ficha">×</button>
+{% include "buttons/botao_fechar_ficha_impressora.html" %}
             </div>
 
             <div class="ficha-impressora-dados">
@@ -1577,18 +1427,14 @@
             id="editar-impressora"
             class="ficha-impressora"
             aria-labelledby="editar-impressora-titulo">
-            <form onsubmit="salvarEdicaoImpressora(event)">
+            <form id="form-edicao-impressora">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="ficha-impressora-cabecalho">
                     <div>
                         <p>Cadastro do equipamento</p>
                         <h2 id="editar-impressora-titulo">Editar impressora</h2>
                     </div>
-                    <button
-                        type="button"
-                        class="ficha-impressora-fechar"
-                        onclick="fecharEdicaoImpressora()"
-                        aria-label="Fechar edição">×</button>
+{% include "buttons/botao_fechar_edicao_impressora.html" %}
                 </div>
                 <div class="grid gap-4 p-5">
                     <label
@@ -1659,25 +1505,11 @@
                         id="cadastro-impressora-erro"
                         class="text-sm text-red-700"
                         role="alert"></p>
-                    <div class="flex justify-end gap-2">
-                        <button
-                            type="button"
-                            class="rounded-lg border border-gray-300 px-4 py-2 text-sm"
-                            onclick="fecharEdicaoImpressora()">Cancelar</button>
-                        <button
-                            type="submit"
-                            id="cadastro-impressora-salvar"
-                            class="rounded-lg bg-[#0a4527] px-4 py-2 text-sm font-semibold text-white">Salvar alterações</button>
-                    </div>
+{% include "buttons/botoes_rodape_edicao_impressora.html" %}
                 </div>
-                <script src="{{ url_for('static', filename='js/api.js') }}?v=1.0"></script>
-<script src="{{ url_for('static', filename='js/script.js') }}?v=4.61"></script>
-<script src="{{ url_for('static', filename='js/impressoras.js') }}?v=4"></script>
             </form>
         </dialog>
 
     </body>
-
-</html>
 
 </html>

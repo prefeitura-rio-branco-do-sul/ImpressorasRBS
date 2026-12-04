@@ -1,0 +1,80 @@
+            <section id="area-relatorio-printer" data-permissoes="report.analyze report.approve" class="area-relatorio-printer" style="display: none;" aria-labelledby="titulo-relatorio-printer">
+                <div class="cabecalho-lista">
+                    <h3 id="titulo-relatorio-printer">Conferir relatório PRINTER</h3>
+                    <p class="descricao-secao">
+                        Envie o PDF mensal para comparar números de série e locais com o cadastro atual.
+                        Correções e novas inclusões só serão aplicadas após sua aprovação; o arquivo original será preservado.
+                        Se a série mudou e o IP permaneceu, confirme a substituição para manter o cadastro sem alterações e mencioná-la no e-mail.
+                        Nenhum e-mail será enviado automaticamente.
+                    </p>
+                </div>
+
+                <div class="formulario-relatorio-printer">
+                    <label for="arquivo-relatorio-printer">Relatório mensal em PDF</label>
+                    <div class="acoes-relatorio-printer">
+                        <input
+                            type="file"
+                            id="arquivo-relatorio-printer"
+                            multiple
+                            accept=".pdf,application/pdf"
+                            aria-describedby="ajuda-relatorio-printer">
+                        <button
+                            type="button"
+                            id="botao-analisar-relatorio"
+                            class="botao-analisar-relatorio">
+                            Analisar relatório
+                        </button>
+                    </div>
+                    <p id="ajuda-relatorio-printer" class="ajuda-relatorio-printer">
+                        Selecione um ou mais PDFs pesquisáveis (até 10 MB no total). A análise não salva os arquivos; use a opção de histórico abaixo.
+                    </p>
+                    <p id="erro-relatorio-printer" class="erro-relatorio-printer" role="alert" hidden></p>
+                    <p id="status-aprovacao-relatorio" class="status-aprovacao-relatorio" role="status" hidden></p>
+                    <div id="avisos-arquivos-relatorio" class="avisos-arquivos-relatorio" role="alert" hidden></div>
+                </div>
+
+                <div class="mt-8 border-t border-gray-200 pt-6">
+                    <h4 class="text-lg font-bold">Histórico e comparação de consumo PRINTER</h4>
+                    <p class="mt-2 text-sm text-gray-600">Salve um PDF por vez para Saúde, Tesouro ou Educação. O total soma cópias e impressões P&amp;B e coloridas; scanner e página/metro linear não entram. O PDF e os dados ficam no banco do sistema, sem criptografia adicional.</p>
+                    <form id="form-historico-printer" class="mt-4 flex flex-wrap items-end gap-3">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label class="grid gap-1 text-sm font-semibold">PDF do relatório
+                            <input type="file" name="relatorio" accept=".pdf,application/pdf" required>
+                        </label>
+                        <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">Salvar no histórico</button>
+                    </form>
+                    <p id="status-historico-printer" class="mt-3 text-sm" role="status"></p>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <label class="grid gap-1 text-sm font-semibold">Primeiro mês
+                            <select id="comparar-printer-a" class="rounded-lg border border-gray-300 p-2"></select>
+                        </label>
+                        <label class="grid gap-1 text-sm font-semibold">Segundo mês
+                            <select id="comparar-printer-b" class="rounded-lg border border-gray-300 p-2"></select>
+                        </label>
+                    </div>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full border-collapse text-sm [&_th]:border-b [&_th]:p-2 [&_th]:text-left [&_td]:border-b [&_td]:p-2">
+                            <thead><tr><th>Setor</th><th>Primeiro mês</th><th>Segundo mês</th><th>Diferença</th></tr></thead>
+                            <tbody id="comparacao-printer"></tbody>
+                        </table>
+                    </div>
+                    <h5 class="mt-5 font-semibold">Relatórios salvos</h5>
+                    <ul id="lista-historico-printer" class="mt-2 space-y-2 text-sm"></ul>
+                </div>
+
+                <div id="resultado-relatorio-printer" class="resultado-relatorio-printer" hidden>
+                    <div id="resumo-relatorio-printer" class="resumo-relatorio-printer" aria-live="polite"></div>
+                    <div id="lista-divergencias-printer" class="lista-divergencias-printer"></div>
+                    <div class="email-relatorio-printer">
+                        <h4>Modelo de e-mail</h4>
+                        <label for="assunto-email-printer">Assunto</label>
+                        <input id="assunto-email-printer" type="text" readonly>
+                        <label for="corpo-email-printer">Mensagem</label>
+                        <textarea id="corpo-email-printer" rows="14" readonly></textarea>
+                        <button type="button" id="botao-copiar-email-printer">
+                            Copiar e-mail
+                        </button>
+                        <span id="status-copiar-email-printer" role="status"></span>
+                    </div>
+                </div>
+            </section>

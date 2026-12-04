@@ -1,0 +1,54 @@
+<template id="tpl-historico-area">
+    <div class="cabecalho-lista">
+        <h3>Histórico de movimentações</h3>
+        <p class="descricao-secao">
+            As contagens consideram os registros exibidos: até <span data-campo="limite"></span> entradas e saídas manuais da página, todas as trocas automáticas e eventos offline de hoje. Cada troca automática é uma saída, contada uma única vez.
+        </p>
+    </div>
+
+    <div
+        id="historico-painel-entradas"
+        class="historico-painel"
+        role="tabpanel"
+        aria-labelledby="barra-entradas"
+        hidden>
+        <div data-secao data-titulo="Entradas de toner" data-fonte="entradas" data-tipo="ENTRADAS"></div>
+    </div>
+
+    <div
+        id="historico-painel-saidas"
+        class="historico-painel"
+        role="tabpanel"
+        aria-labelledby="barra-saidas"
+        hidden>
+        <div data-secao data-titulo="Saídas manuais de toner" data-fonte="saidas" data-tipo="SAIDAS"></div>
+        <div data-secao data-titulo="Trocas automáticas (saídas)" data-fonte="saidas_automaticas" data-tipo="AUTOMATICAS"></div>
+    </div>
+
+    <div
+        id="historico-painel-geral"
+        class="historico-painel"
+        role="tabpanel"
+        aria-labelledby="barra-geral">
+        <div data-secao data-titulo="Entradas de toner" data-fonte="entradas" data-tipo="ENTRADAS"></div>
+        <div data-secao data-titulo="Saídas manuais de toner" data-fonte="saidas" data-tipo="SAIDAS"></div>
+        <div data-secao data-titulo="Trocas automáticas (saídas)" data-fonte="saidas_automaticas" data-tipo="AUTOMATICAS"></div>
+        <div data-secao data-titulo="Impressoras offline" data-fonte="offline" data-tipo="OFFLINE"></div>
+    </div>
+</template>
+
+<template id="tpl-historico-secao">
+    <section class="historico-secao">
+        <div class="historico-secao-cabecalho">
+            <h4 data-campo="titulo"></h4>
+            <span class="historico-contagem" data-campo="contagem"></span>
+        </div>
+        <div data-tabela></div>
+    </section>
+</template>
+
+<template id="tpl-historico-vazio">
+    <div class="alert alert-info">
+        Nenhum registro encontrado.
+    </div>
+</template>

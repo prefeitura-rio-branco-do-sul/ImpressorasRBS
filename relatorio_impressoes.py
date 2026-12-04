@@ -69,6 +69,24 @@ def criar_tabelas_contadores(conexao):
     """)
 
 
+PASTAS_RELATORIO = ("Saúde", "Tesouro", "Educação")
+
+
+def classificar_pasta_setor(grupo):
+    """
+    Classifica a impressora em uma das 3 pastas principais do relatório:
+    - Saúde: SEMSA
+    - Educação: SEMED
+    - Tesouro: todas as demais secretarias e setores (SEMAD, SEFIN, etc.)
+    """
+    g = str(grupo or "").strip().upper()
+    if g == "SEMSA":
+        return "Saúde"
+    if g == "SEMED":
+        return "Educação"
+    return "Tesouro"
+
+
 def identificar_cadastros(cadastros):
     def normalizar(valor):
         return str(valor or "").strip().upper()
@@ -384,6 +402,7 @@ def gerar_relatorio(mes, cadastros):
             }
         itens.append({
             "chave": chave, "nome": nome, "grupo": grupo, "ip": ip,
+            "pasta": classificar_pasta_setor(grupo),
             "patrimonio": patrimonio, "modelo": modelo,
             "contador_inicial": valor_inicio, "contador_final": valor_fim,
             "coletado_inicial": primeira["coletado_em"] if primeira and valor_inicio is not None else None,
@@ -400,8 +419,19 @@ def gerar_relatorio(mes, cadastros):
         })
     itens.sort(key=lambda item: (item["grupo"].casefold(), item["nome"].casefold(), item["ip"]))
     calculados = [item["impressoes"] for item in itens if item["impressoes"] is not None]
+    totais_por_pasta = {}
+    for pasta_nome in PASTAS_RELATORIO:
+        itens_pasta = [item for item in itens if item.get("pasta") == pasta_nome]
+        calculados_pasta = [item["impressoes"] for item in itens_pasta if item["impressoes"] is not None]
+        totais_por_pasta[pasta_nome] = {
+            "total_calculado": sum(calculados_pasta) if calculados_pasta else None,
+            "sem_total": sum(item["impressoes"] is None for item in itens_pasta),
+            "quantidade_equipamentos": len(itens_pasta),
+        }
+
     return {
         "mes": mes, "inicio": data_inicio, "fim": data_fim, "itens": itens,
         "total_calculado": sum(calculados) if calculados else None,
         "sem_total": sum(item["impressoes"] is None for item in itens),
+        "totais_por_pasta": totais_por_pasta,
     }

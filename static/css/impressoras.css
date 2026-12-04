@@ -1,0 +1,690 @@
+/* =========================================================
+   ESTILOS DO MONITORAMENTO DE IMPRESSORAS
+========================================================= */
+
+/* =========================================================
+   1. CARTÕES DE INDICADORES (TOPO)
+========================================================= */
+
+.cartoes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    margin: 0 0 25px 0;
+    box-sizing: border-box;
+}
+
+.cartao {
+    background: white;
+    min-height: 125px;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: 0.2s;
+    border-left: 5px solid #0b5cab;
+}
+
+.cartao:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.cartao-total {
+    border-left-color: #0b5cab;
+}
+
+.cartao-online {
+    border-left-color: #28a745;
+}
+
+.cartao-offline {
+    border-left-color: #dc3545;
+}
+
+.cartao-toner {
+    border-left-color: #f0ad00;
+}
+
+.cartao-icone {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    flex-shrink: 0;
+    background: #e8f1fb;
+}
+
+.cartao-total .cartao-icone {
+    background: #e3f0ff;
+}
+
+.cartao-online .cartao-icone {
+    background: #e4f7e9;
+}
+
+.cartao-offline .cartao-icone {
+    background: #fde8e8;
+}
+
+.cartao-toner .cartao-icone {
+    background: #fff4d6;
+}
+
+.cartao-conteudo {
+    min-width: 0;
+}
+
+.cartao-titulo {
+    font-size: 13px;
+    font-weight: 700;
+    color: #667085;
+    margin-bottom: 7px;
+    white-space: nowrap;
+}
+
+.numero {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    color: #123b63;
+    margin-bottom: 7px;
+}
+
+.cartao-online .numero {
+    color: #28a745;
+}
+
+.cartao-offline .numero {
+    color: #dc3545;
+}
+
+.cartao-toner .numero {
+    color: #e09b00;
+}
+
+.cartao-subtitulo {
+    font-size: 13px;
+    color: #6c757d;
+}
+
+.cartoes .cartao img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 1000px) {
+    .cartoes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .cartoes {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================================
+   2. GRÁFICOS DO PAINEL (SITUAÇÃO E SETORES)
+========================================================= */
+
+.graficos-painel {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.65fr);
+    gap: 16px;
+    margin: 0 0 24px;
+}
+
+.grafico-card {
+    min-width: 0;
+    min-height: 335px;
+    padding: 20px;
+    border: 1px solid #d2e1ea;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(19, 52, 74, 0.1);
+}
+
+.grafico-cabecalho h3 {
+    margin: 0;
+    color: #17324d;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.grafico-cabecalho p {
+    margin: 3px 0 0;
+    color: #70869a;
+    font-size: 12px;
+}
+
+.grafico-rosca-wrap {
+    display: flex;
+    min-height: 220px;
+    align-items: center;
+    justify-content: center;
+}
+
+.grafico-rosca {
+    --percentual-online: 0%;
+    display: grid;
+    width: 168px;
+    height: 168px;
+    place-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    background: conic-gradient(
+        #148a45 0 var(--percentual-online),
+        #e21c2a var(--percentual-online) 100%
+    );
+}
+
+.grafico-rosca.sem-dados {
+    background: #dce7ed;
+    cursor: default;
+}
+
+.grafico-rosca-centro {
+    display: flex;
+    width: 118px;
+    height: 118px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.grafico-rosca-centro strong {
+    color: #102c43;
+    font-size: 24px;
+}
+
+.grafico-rosca-centro span {
+    margin-top: 2px;
+    color: #70869a;
+    font-size: 12px;
+}
+
+.grafico-legenda {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    color: #526b80;
+    font-size: 12px;
+}
+
+.grafico-legenda button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.grafico-legenda button:hover,
+.grafico-legenda button:focus-visible,
+.barra-setor-linha:hover,
+.barra-setor-linha:focus-visible {
+    outline: 2px solid #148a45;
+    outline-offset: 2px;
+}
+
+.grafico-legenda i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.legenda-online {
+    background: #148a45;
+}
+
+.legenda-offline {
+    background: #e21c2a;
+}
+
+.barras-setores {
+    display: flex;
+    min-height: 260px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 11px;
+    padding: 12px 4px 4px;
+}
+
+.barra-setor-linha {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(68px, 105px) minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+}
+
+.barra-setor-rotulo {
+    overflow: hidden;
+    color: #667f94;
+    font-size: 11px;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.barra-setor-trilho {
+    height: 22px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #f0f4f6;
+}
+
+.barra-setor-valor {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #e21c2a;
+    transition: width 0.35s ease;
+}
+
+.barra-setor-total {
+    color: #667f94;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.grafico-vazio {
+    margin: 0;
+    color: #70869a;
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .graficos-painel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* =========================================================
+   3. PASTAS POR SETOR
+========================================================= */
+
+#area-pastas {
+    margin-bottom: 25px;
+}
+
+#area-pastas > .pastas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+#area-pastas .pastas > button {
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    white-space: pre-line;
+}
+
+#area-pastas .pastas > button:hover {
+    background: #f8fafc;
+    border-color: #b7c9dc;
+    box-shadow: 0 5px 12px rgba(16, 24, 40, 0.08);
+    transform: translateY(-2px);
+}
+
+#area-pastas .pastas > button:focus-visible {
+    outline: 2px solid #087db3;
+    outline-offset: 2px;
+}
+
+#area-pastas,
+#area-lista {
+    padding: 22px;
+    border: 1px solid #e3e8ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.05);
+}
+
+#area-pastas > .cabecalho-lista,
+#area-lista > .cabecalho-lista {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f0f3f6;
+}
+
+#area-pastas > .cabecalho-lista h3,
+#area-lista > .cabecalho-lista h3 {
+    margin: 0;
+    color: #17324d;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#area-pastas > .cabecalho-lista .descricao-secao,
+#area-lista > .cabecalho-lista .descricao-secao {
+    margin: 6px 0 0;
+    color: #667f94;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   4. LISTA E TABELA DE IMPRESSORAS
+========================================================= */
+
+#area-lista {
+    display: none;
+    border-color: #d2e1ea;
+    box-shadow: 0 2px 4px rgba(19, 52, 74, 0.08);
+}
+
+#area-lista > .cabecalho-lista h3 {
+    font-size: 16px;
+    text-transform: uppercase;
+}
+
+#area-lista table thead th {
+    background: #0c4e2c;
+    color: #fff;
+}
+
+#area-lista table tbody tr:hover {
+    background: #eef7fc;
+}
+
+#corpo-tabela-impressoras tr {
+    cursor: pointer;
+}
+
+#corpo-tabela-impressoras tr:focus-visible {
+    outline: 3px solid #0d6efd;
+    outline-offset: -3px;
+}
+
+#tabela-impressoras.tabela-impressoras-offline th:nth-child(n + 4),
+#tabela-impressoras.tabela-impressoras-offline td:nth-child(n + 4) {
+    display: none;
+}
+
+.filtros-impressoras {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.campo-busca-lista,
+.campo-setor-lista {
+    min-width: 0;
+}
+
+.campo-busca-lista {
+    flex: 1 1 250px;
+    max-width: 320px;
+}
+
+.campo-setor-lista {
+    flex: 0 1 205px;
+}
+
+.campo-busca-lista input,
+.campo-setor-lista select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #cbdde8;
+    border-radius: 7px;
+    background: #fff;
+    color: #344f65;
+    font: inherit;
+    font-size: 13px;
+    box-shadow: 0 1px 3px rgba(19, 52, 74, 0.08);
+}
+
+.filtro-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid #d2e1ea;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.filtro-status button {
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #526b80;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+}
+
+.filtro-status button.is-selected {
+    background: #087db3;
+    color: #fff;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   5. BARRAS E NÍVEIS DE TONER NA TABELA
+========================================================= */
+
+.toner-bar {
+    height: 24px;
+    min-width: 90px;
+}
+
+.toner-valor {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 88px;
+}
+
+.toner-valor .toner-bar {
+    flex: 1;
+    min-width: 24px;
+}
+
+.toner-percentual {
+    min-width: 3rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.toner-bar .toner-ciano {
+    background-color: #0dcaf0;
+}
+
+.toner-bar .toner-magenta {
+    background-color: #d63384;
+}
+
+.toner-bar .toner-amarelo {
+    background-color: #ffc107;
+}
+
+.toner-bar .toner-preto {
+    background-color: #212529;
+}
+
+.toner-percentual.toner-ciano {
+    color: #087990;
+}
+
+.toner-percentual.toner-magenta {
+    color: #b02a6b;
+}
+
+.toner-percentual.toner-amarelo {
+    color: #997404;
+}
+
+.toner-percentual.toner-preto {
+    color: #212529;
+}
+
+
+/* =========================================================
+   6. FICHA DA IMPRESSORA E MODAIS
+========================================================= */
+
+.ficha-impressora {
+    width: min(620px, calc(100% - 32px));
+    max-height: min(85vh, 720px);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    color: #212529;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.25);
+}
+
+.ficha-impressora::backdrop {
+    background: rgba(15, 23, 42, 0.58);
+}
+
+.ficha-impressora-cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 24px;
+    color: #fff;
+    background: #17365d;
+}
+
+.ficha-impressora-cabecalho p {
+    margin: 0 0 5px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.85rem;
+}
+
+.ficha-impressora-cabecalho h2 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.ficha-impressora-fechar {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ficha-impressora-dados {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 22px 24px 12px;
+}
+
+.ficha-impressora-campo {
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.ficha-impressora-campo > span {
+    display: block;
+    margin-bottom: 5px;
+    color: #5b6573;
+    font-size: 0.82rem;
+}
+
+.ficha-impressora-campo > strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.ficha-impressora-contador {
+    grid-column: 1 / -1;
+    border-color: #b7d5fb;
+    background: #eef6ff;
+}
+
+.ficha-impressora-contador strong {
+    color: #0b5ed7;
+    font-size: 1.3rem;
+}
+
+.ficha-impressora-toner-item {
+    display: inline-block;
+    margin: 2px 4px 2px 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: #174b35;
+    background: #dff3e8;
+    font-size: 0.85rem;
+}
+
+.ficha-impressora-mensagem {
+    min-height: 1.5em;
+    margin: 0;
+    padding: 0 24px 18px;
+    color: #5b6573;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 520px) {
+    .ficha-impressora-dados {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .ficha-impressora-contador {
+        grid-column: auto;
+    }
+
+    .ficha-impressora-mensagem {
+        padding: 0 16px 16px;
+    }
+}

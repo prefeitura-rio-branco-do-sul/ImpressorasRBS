@@ -160,6 +160,8 @@ class ContadorSnmpTests(unittest.IsolatedAsyncioTestCase):
              patch.object(suprimentos_snmp, "verificar_toners_nao_confiaveis", return_value=set()), \
              patch.object(suprimentos_snmp, "carregar_planilha", return_value=cadastro), \
              patch.object(suprimentos_snmp, "consultar", new_callable=AsyncMock, side_effect=[[], ["Modelo SNMP"], [], [], []]), \
+             patch.object(suprimentos_snmp, "consultar_status_mensagem", new_callable=AsyncMock, return_value=[]), \
+             patch.object(suprimentos_snmp, "consultar_alertas_printer_mib", new_callable=AsyncMock, return_value=[]), \
              patch.object(suprimentos_snmp, "registrar_evento") as registrar_evento, \
              patch.object(suprimentos_snmp, "registrar_nivel_toner") as registrar_nivel:
             impressoras = await suprimentos_snmp.main()
@@ -182,6 +184,8 @@ class ContadorSnmpTests(unittest.IsolatedAsyncioTestCase):
              patch.object(suprimentos_snmp, "verificar_toners_nao_confiaveis", return_value=set()), \
              patch.object(suprimentos_snmp, "carregar_planilha", return_value=cadastro), \
              patch.object(suprimentos_snmp, "consultar", new_callable=AsyncMock, side_effect=[[], []]), \
+             patch.object(suprimentos_snmp, "consultar_status_mensagem", new_callable=AsyncMock, return_value=[]), \
+             patch.object(suprimentos_snmp, "consultar_alertas_printer_mib", new_callable=AsyncMock, return_value=[]), \
              patch.object(suprimentos_snmp, "registrar_nivel_toner") as registrar_nivel:
             impressoras = await suprimentos_snmp.main()
         self.assertEqual(impressoras[0]["status"], "Offline")

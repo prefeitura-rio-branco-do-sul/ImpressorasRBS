@@ -1,0 +1,12 @@
+                <div class="pastas">
+                    {% for grupo in grupos %}
+                    <button
+                        type="button"
+                        class="pastas"
+                        data-grupo="{{ grupo }}">
+                        📁
+                        <br>
+                        {{ grupo }}
+                    </button>
+                    {% endfor %}
+                </div>

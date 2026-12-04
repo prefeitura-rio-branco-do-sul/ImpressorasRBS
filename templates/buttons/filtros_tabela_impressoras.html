@@ -1,0 +1,20 @@
+                    <div class="filtros-impressoras" aria-label="Filtros de impressoras">
+                        <label class="campo-busca-lista">
+                            <span class="sr-only">Buscar impressora</span>
+                            <input
+                                type="search"
+                                id="filtro-impressoras"
+                                placeholder="Buscar por nome, IP ou patrimônio">
+                        </label>
+                        <label class="campo-setor-lista">
+                            <span class="sr-only">Filtrar por setor</span>
+                            <select id="filtro-setor">
+                                <option value="">Todos os setores</option>
+                            </select>
+                        </label>
+                        <div class="filtro-status" role="group" aria-label="Filtrar por status">
+                            <button type="button" class="is-selected" data-filtro-status="todos" aria-pressed="true">Todas</button>
+                            <button type="button" data-filtro-status="Online" aria-pressed="false">Online</button>
+                            <button type="button" data-filtro-status="Offline" aria-pressed="false">Offline</button>
+                        </div>
+                    </div>

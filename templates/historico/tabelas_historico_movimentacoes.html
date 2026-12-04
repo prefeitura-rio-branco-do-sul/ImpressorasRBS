@@ -1,0 +1,113 @@
+<template id="tpl-historico-tabela-ENTRADAS">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Toner</th>
+                    <th>Quantidade</th>
+                    <th>Responsável</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-linha>
+                    <td data-campo="data"></td>
+                    <td data-campo="tipo"></td>
+                    <td data-campo="toner"></td>
+                    <td data-campo="quantidade"></td>
+                    <td data-campo="responsavel"></td>
+                    <td data-campo="observacao"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</template>
+
+<template id="tpl-historico-tabela-SAIDAS">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Toner</th>
+                    <th>Quantidade</th>
+                    <th>IP</th>
+                    <th>Patrimônio</th>
+                    <th>Responsável</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-linha>
+                    <td data-campo="data"></td>
+                    <td data-campo="tipo"></td>
+                    <td data-campo="toner"></td>
+                    <td data-campo="quantidade"></td>
+                    <td data-campo="ip_impressora"></td>
+                    <td data-campo="patrimonio"></td>
+                    <td data-campo="responsavel"></td>
+                    <td data-campo="observacao"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</template>
+
+<template id="tpl-historico-tabela-AUTOMATICAS">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Toner</th>
+                    <th>Quantidade</th>
+                    <th>IP</th>
+                    <th>Local</th>
+                    <th>Patrimônio</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-linha>
+                    <td data-campo="data"></td>
+                    <td data-campo="tipo"></td>
+                    <td data-campo="toner"></td>
+                    <td data-campo="quantidade"></td>
+                    <td data-campo="ip_impressora"></td>
+                    <td data-campo="local_impressora"></td>
+                    <td data-campo="patrimonio"></td>
+                    <td data-campo="observacao"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</template>
+
+<template id="tpl-historico-tabela-OFFLINE">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Data</th>
+                    <th>Modelo / Local</th>
+                    <th>IP</th>
+                    <th>Patrimônio</th>
+                    <th>Tempo Offline</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-linha>
+                    <td data-campo="data"></td>
+                    <td data-campo="modelo"></td>
+                    <td data-campo="ip_impressora"></td>
+                    <td data-campo="patrimonio"></td>
+                    <td><strong data-campo="duracao"></strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</template>

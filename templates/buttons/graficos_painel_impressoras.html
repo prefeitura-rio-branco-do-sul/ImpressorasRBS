@@ -1,0 +1,32 @@
+                <article class="grafico-card grafico-situacao">
+                    <div class="grafico-cabecalho">
+                        <h3>Situação agora</h3>
+                        <p>Impressoras online e offline no momento</p>
+                    </div>
+                    <div class="grafico-rosca-wrap">
+                        <div
+                            class="grafico-rosca"
+                            id="grafico-rosca"
+                            role="img"
+                            aria-label="Aguardando dados das impressoras">
+                            <div class="grafico-rosca-centro">
+                                <strong id="percentual-online">0%</strong>
+                                <span>online</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grafico-legenda">
+                        <button type="button" data-status-filtro="Online" aria-label="Ver impressoras online"><i class="legenda-online"></i>Online: <strong id="legenda-online">0</strong></button>
+                        <button type="button" data-status-filtro="Offline" aria-label="Ver impressoras offline"><i class="legenda-offline"></i>Offline: <strong id="legenda-offline">0</strong></button>
+                    </div>
+                </article>
+
+                <article class="grafico-card grafico-setores">
+                    <div class="grafico-cabecalho">
+                        <h3>Impressoras por setor</h3>
+                        <p id="subtitulo-setores">Setores com mais impressoras</p>
+                    </div>
+                    <div id="grafico-setores" class="barras-setores" aria-live="polite">
+                        <p class="grafico-vazio">Aguardando coleta dos equipamentos...</p>
+                    </div>
+                </article>

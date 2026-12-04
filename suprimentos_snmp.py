@@ -14,6 +14,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 from pysnmp.hlapi.v1arch.asyncio import *
 
+from alertas_impressora import (
+    combinar_mensagens_status,
+    consultar_alertas_printer_mib,
+    consultar_status_mensagem,
+    eh_alerta_status_mensagem,
+)
 from config.configuracoes import (
     NOME_ALERTAS_ENVIADOS,
     NOME_HISTORICO,
@@ -781,6 +787,8 @@ async def consultar_contador_paginas(ip):
         ) from erro
 
 
+
+
 async def consultar(
     ip,
     oid_base,
@@ -1378,6 +1386,18 @@ async def main():
 
         logger.info(f"NIVEIS: {niveis}")
 
+        # ==================================================
+        # STATUS DA MENSAGEM (VISOR / BARRA WEB)
+        # ==================================================
+
+        mensagens_status = await consultar_status_mensagem(ip)
+        alertas_printer_mib = await consultar_alertas_printer_mib(ip)
+        status_mensagem = combinar_mensagens_status(
+            alertas_printer_mib,
+            mensagens_status,
+        )
+        alerta_mensagem = eh_alerta_status_mensagem(status_mensagem)
+
 
         # ==================================================
         # VALORES INICIAIS
@@ -1742,6 +1762,12 @@ async def main():
 
             "niveis_estimados":
                 niveis_estimados,
+
+            "status_mensagem":
+                status_mensagem,
+
+            "alerta_mensagem":
+                alerta_mensagem,
 
             "status":
                 "Online"

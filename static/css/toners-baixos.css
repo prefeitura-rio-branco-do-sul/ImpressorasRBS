@@ -1,0 +1,4 @@
+#tabela-impressoras.tabela-impressoras-toner-baixo th:nth-last-child(-n + 2),
+#tabela-impressoras.tabela-impressoras-toner-baixo td:nth-last-child(-n + 2) {
+    display: none;
+}

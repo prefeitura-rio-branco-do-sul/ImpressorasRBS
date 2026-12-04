@@ -25,6 +25,8 @@ class BaixaAutomaticaTests(unittest.TestCase):
              patch.object(suprimentos_snmp, "carregar_planilha", return_value=cadastro), \
              patch.object(suprimentos_snmp, "consultar_suprimentos_e_presenca", new_callable=AsyncMock, return_value=(["Black"], "Modelo SNMP")), \
              patch.object(suprimentos_snmp, "consultar", new_callable=AsyncMock, side_effect=[["100"], ["5"], ["100"], ["100"], ["100"], ["100"]]), \
+             patch.object(suprimentos_snmp, "consultar_status_mensagem", new_callable=AsyncMock, return_value=[]), \
+             patch.object(suprimentos_snmp, "consultar_alertas_printer_mib", new_callable=AsyncMock, return_value=[]), \
              patch.object(suprimentos_snmp, "atualizar_alerta_toner"), \
              patch.object(suprimentos_snmp, "limpar_historico_toner_6"):
             estoque.criar_banco()

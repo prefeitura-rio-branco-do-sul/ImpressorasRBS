@@ -1,0 +1,233 @@
+.area-relatorio-printer {
+    margin-bottom: 24px;
+    padding: 22px;
+    border: 1px solid #d2e1ea;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(19, 52, 74, 0.08);
+}
+
+.area-relatorio-printer > .cabecalho-lista {
+    display: block;
+    margin: 0 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.area-relatorio-printer > .cabecalho-lista h3 {
+    margin: 0;
+    color: #17324d;
+    font-size: 19px;
+}
+
+.area-relatorio-printer > .cabecalho-lista .descricao-secao {
+    margin: 6px 0 0;
+    color: #667f94;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.formulario-relatorio-printer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.formulario-relatorio-printer > label,
+.email-relatorio-printer > label {
+    color: #344f65;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.acoes-relatorio-printer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.acoes-relatorio-printer input {
+    flex: 1 1 280px;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid #cbdde8;
+    border-radius: 7px;
+    color: #344f65;
+    font-size: 13px;
+}
+
+.botao-analisar-relatorio,
+.email-relatorio-printer button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #087db3;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.botao-analisar-relatorio:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.ajuda-relatorio-printer {
+    margin: 0;
+    color: #70869a;
+    font-size: 12px;
+}
+
+.erro-relatorio-printer {
+    margin: 4px 0 0;
+    color: #b42318;
+    font-size: 13px;
+}
+
+.status-aprovacao-relatorio {
+    margin: 4px 0 0;
+    color: #17613a;
+    font-size: 13px;
+}
+
+.avisos-arquivos-relatorio {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid #f1c8a9;
+    border-radius: 7px;
+    background: #fffaf3;
+    color: #6b3b0a;
+    font-size: 13px;
+}
+
+.avisos-arquivos-relatorio ul {
+    margin: 5px 0 0;
+    padding-left: 20px;
+}
+
+.resultado-relatorio-printer {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f4;
+}
+
+.resumo-relatorio-printer {
+    margin-bottom: 14px;
+    color: #17324d;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.lista-divergencias-printer {
+    display: grid;
+    gap: 10px;
+}
+
+.divergencia-printer {
+    padding: 13px 15px;
+    border: 1px solid #f1c8a9;
+    border-left: 4px solid #d97706;
+    border-radius: 7px;
+    background: #fffaf3;
+}
+
+.divergencia-printer h4 {
+    margin: 0 0 6px;
+    color: #6b3b0a;
+    font-size: 14px;
+}
+
+.divergencia-printer p {
+    margin: 3px 0;
+    color: #526b80;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.botao-aprovar-correcao {
+    min-height: 36px;
+    margin-top: 9px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: #087db3;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.botao-aprovar-correcao:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.relatorio-sem-divergencias {
+    padding: 13px 15px;
+    border: 1px solid #b7dfc4;
+    border-left: 4px solid #148a45;
+    border-radius: 7px;
+    background: #f2fbf5;
+    color: #17613a;
+    font-size: 14px;
+}
+
+.email-relatorio-printer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.email-relatorio-printer h4 {
+    margin: 0 0 3px;
+    color: #17324d;
+    font-size: 16px;
+}
+
+.email-relatorio-printer input,
+.email-relatorio-printer textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbdde8;
+    border-radius: 7px;
+    background: #f9fbfc;
+    color: #344f65;
+    font: inherit;
+    font-size: 13px;
+}
+
+.email-relatorio-printer textarea {
+    min-height: 250px;
+    resize: vertical;
+    white-space: pre-wrap;
+}
+
+.email-relatorio-printer button {
+    align-self: flex-start;
+}
+
+#status-copiar-email-printer {
+    color: #17613a;
+    font-size: 12px;
+}
+
+@media (max-width: 520px) {
+    .area-relatorio-printer {
+        padding: 16px;
+    }
+
+    .botao-analisar-relatorio {
+        width: 100%;
+    }
+
+    .email-relatorio-printer button {
+        width: 100%;
+    }
+}

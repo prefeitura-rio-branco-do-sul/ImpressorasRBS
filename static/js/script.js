@@ -38,6 +38,18 @@ atualizarHorario();
             let pesquisaImpressorasAtiva = false;
 
             const LIMITE_TONER_BAIXO = 7;
+
+            Object.defineProperty(window, "filtroTonerBaixo", {
+                get: () => filtroTonerBaixo,
+                set: v => { filtroTonerBaixo = v; },
+                configurable: true
+            });
+            Object.defineProperty(window, "tonersNaoConfiaveis", {
+                get: () => tonersNaoConfiaveis,
+                set: v => { tonersNaoConfiaveis = v; },
+                configurable: true
+            });
+            window.LIMITE_TONER_BAIXO = LIMITE_TONER_BAIXO;
             const CORES_TONER = [
                 ["ciano", "Ciano", "toner-ciano"],
                 ["magenta", "Magenta", "toner-magenta"],
@@ -145,6 +157,9 @@ atualizarHorario();
                 filtrarTabelaDashboard();
             }
 
+            window.filtrarTabelaDashboard = filtrarTabelaDashboard;
+            window.definirFiltroStatus = definirFiltroStatus;
+
             function resetarFiltrosTabela() {
                 const busca = document.getElementById("filtro-impressoras");
                 const setor = document.getElementById("filtro-setor");
@@ -210,156 +225,7 @@ atualizarHorario();
                 });
             }
 
-            function abrirListaTonerBaixoPainel() {
-                abrirListaGrafico(null, "Online");
-                filtroTonerBaixo = true;
-                const titulo = document.getElementById("titulo-grupo");
-                if (titulo) titulo.textContent = "Toners baixos";
-                atualizarDescricaoTonerBaixo();
-                const tabela = document.getElementById("tabela-impressoras");
-                if (tabela) tabela.classList.add("tabela-impressoras-toner-baixo");
-                filtrarTabelaDashboard();
-            }
-
-            function atualizarDescricaoTonerBaixo() {
-                atualizarDescricaoSecao(tonersNaoConfiaveis === null
-                    ? "Dados de toner baixo indisponíveis. Aguarde a próxima atualização."
-                    : `Impressoras online com toner em ${LIMITE_TONER_BAIXO}% ou menos. Leituras não confiáveis são excluídas, exceto estimativas identificadas como tal.`);
-            }
-
-            function abrirStatusGrafico(evento) {
-                const rosca = evento.currentTarget;
-                const total = Number(rosca.dataset.total || 0);
-                if (!total) return;
-
-                const limites = rosca.getBoundingClientRect();
-                const x = evento.clientX - (limites.left + limites.width / 2);
-                const y = evento.clientY - (limites.top + limites.height / 2);
-                const raio = Math.hypot(x, y);
-                if (raio < 59 || raio > Math.min(limites.width, limites.height) / 2) {
-                    return;
-                }
-
-                const angulo = (Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI);
-                const percentual = Number(rosca.dataset.percentualOnline);
-                abrirListaGrafico(
-                    null,
-                    angulo / (2 * Math.PI) * 100 < percentual ? "Online" : "Offline"
-                );
-            }
-
-            function atualizarGraficos(impressoras, online, offline) {
-                const total = impressoras.length;
-                const percentual = total
-                    ? Math.round((online / total) * 100)
-                    : 0;
-                const rosca = document.getElementById("grafico-rosca");
-                const percentualElemento =
-                    document.getElementById("percentual-online");
-                const legendaOnline =
-                    document.getElementById("legenda-online");
-                const legendaOffline =
-                    document.getElementById("legenda-offline");
-                const subtitulo =
-                    document.getElementById("subtitulo-visao-geral");
-
-                if (rosca) {
-                    rosca.dataset.total = String(total);
-                    rosca.dataset.percentualOnline = String(percentual);
-                    rosca.style.setProperty(
-                        "--percentual-online",
-                        `${percentual}%`
-                    );
-                    rosca.classList.toggle("sem-dados", total === 0);
-                    rosca.setAttribute(
-                        "aria-label",
-                        `${online} impressoras online e ${offline} offline`
-                    );
-                }
-                if (percentualElemento) {
-                    percentualElemento.textContent = `${percentual}%`;
-                }
-                if (legendaOnline) legendaOnline.textContent = online;
-                if (legendaOffline) legendaOffline.textContent = offline;
-                if (subtitulo) {
-                    subtitulo.textContent = total
-                        ? "Acompanhe o status e a distribuição dos equipamentos por setor."
-                        : "Ainda não houve coleta registrada.";
-                }
-
-                const contagemSetores = new Map();
-                impressoras.forEach(impressora => {
-                    const grupo = impressora.grupo || "OUTRAS";
-                    contagemSetores.set(
-                        grupo,
-                        (contagemSetores.get(grupo) || 0) + 1
-                    );
-                });
-                const setores = [...contagemSetores.entries()]
-                    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-                    .slice(0, 8);
-                const lista = document.getElementById("grafico-setores");
-                const subtituloSetores =
-                    document.getElementById("subtitulo-setores");
-                if (!lista) return;
-
-                lista.replaceChildren();
-                if (!setores.length) {
-                    const vazio = document.createElement("p");
-                    vazio.className = "grafico-vazio";
-                    vazio.textContent =
-                        "Aguardando coleta dos equipamentos...";
-                    lista.appendChild(vazio);
-                    if (subtituloSetores) {
-                        subtituloSetores.textContent =
-                            "Setores com mais impressoras";
-                    }
-                    return;
-                }
-
-                const maiorContagem = setores[0][1];
-                setores.forEach(([grupo, quantidade]) => {
-                    const linha = document.createElement("button");
-                    linha.type = "button";
-                    linha.className = "barra-setor-linha";
-                    linha.setAttribute(
-                        "aria-label",
-                        `Ver ${quantidade} impressoras do setor ${grupo}`
-                    );
-                    linha.addEventListener(
-                        "click",
-                        () => abrirListaGrafico(grupo, null)
-                    );
-
-                    const rotulo = document.createElement("span");
-                    rotulo.className = "barra-setor-rotulo";
-                    rotulo.textContent = grupo;
-                    rotulo.title = grupo;
-
-                    const trilho = document.createElement("div");
-                    trilho.className = "barra-setor-trilho";
-                    const barra = document.createElement("span");
-                    barra.className = "barra-setor-valor";
-                    barra.style.width =
-                        `${Math.max(3, (quantidade / maiorContagem) * 100)}%`;
-                    barra.setAttribute(
-                        "aria-label",
-                        `${quantidade} impressoras`
-                    );
-                    trilho.appendChild(barra);
-
-                    const totalSetor = document.createElement("strong");
-                    totalSetor.className = "barra-setor-total";
-                    totalSetor.textContent = quantidade;
-
-                    linha.append(rotulo, trilho, totalSetor);
-                    lista.appendChild(linha);
-                });
-                if (subtituloSetores) {
-                    subtituloSetores.textContent =
-                        `Os ${setores.length} setores com mais impressoras`;
-                }
-            }
+            window.abrirListaGrafico = abrirListaGrafico;
 
             function renderizarImpressoras(impressoras, naoConfiaveis) {
 
@@ -396,11 +262,8 @@ atualizarHorario();
                         const botao = document.createElement("button");
                         botao.type = "button";
                         botao.className = "pastas";
+                        botao.setAttribute("data-grupo", grupo);
                         botao.textContent = `📁\n${grupo}`;
-                        botao.addEventListener(
-                            "click",
-                            () => abrirPastas(grupo)
-                        );
                         pastas.appendChild(botao);
                     });
                 }
@@ -427,19 +290,13 @@ atualizarHorario();
                         impressora.modelo_cadastro || impressora.modelo || "";
                     linha.dataset.patrimonio = impressora.patrimonio || "";
                     linha.dataset.setor = setor;
+                    linha.dataset.statusMensagem = impressora.status_mensagem || "";
+                    linha.dataset.alertaMensagem = String(Boolean(impressora.alerta_mensagem));
                     linha.setAttribute("role", "button");
                     linha.tabIndex = 0;
                     linha.setAttribute(
                         "aria-label",
                         `Abrir ficha de ${setor}`
-                    );
-                    linha.addEventListener(
-                        "click",
-                        () => abrirFichaImpressora(linha)
-                    );
-                    linha.addEventListener(
-                        "keydown",
-                        evento => abrirFichaImpressoraComTeclado(evento, linha)
                     );
 
                     [
@@ -587,42 +444,19 @@ atualizarHorario();
                         alerta.appendChild(selo);
                     }
 
+                    if (impressora.alerta_mensagem && impressora.status_mensagem) {
+                        const seloMsg = document.createElement("span");
+                        seloMsg.className = "badge bg-danger ms-1";
+                        seloMsg.textContent = `⚠️ ${impressora.status_mensagem}`;
+                        seloMsg.title = `Status da mensagem: ${impressora.status_mensagem}`;
+                        alerta.appendChild(seloMsg);
+                    }
+
                     linha.appendChild(alerta);
 
-                    const acoes = document.createElement("td");
-                    acoes.className = "whitespace-nowrap";
-                    if (painelPode("printers.edit")) {
-                        const botaoEditar = document.createElement("button");
-                        botaoEditar.type = "button";
-                        botaoEditar.textContent = "Editar";
-                        botaoEditar.className =
-                            "mr-1 rounded-lg border border-gray-300 px-2 py-1 text-xs hover:bg-gray-100";
-                        botaoEditar.setAttribute(
-                            "aria-label",
-                            `Editar cadastro de ${setor}`
-                        );
-                        botaoEditar.addEventListener("click", evento => {
-                            evento.stopPropagation();
-                            abrirEdicaoImpressora(impressora);
-                        });
-                        acoes.appendChild(botaoEditar);
-                    }
-                    if (painelPode("printers.delete")) {
-                        const botaoExcluir = document.createElement("button");
-                        botaoExcluir.type = "button";
-                        botaoExcluir.textContent = "Excluir";
-                        botaoExcluir.className =
-                            "rounded-lg border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50";
-                        botaoExcluir.setAttribute(
-                            "aria-label",
-                            `Excluir ${setor} do painel`
-                        );
-                        botaoExcluir.addEventListener("click", evento => {
-                            evento.stopPropagation();
-                            excluirImpressoraPainel(impressora);
-                        });
-                        acoes.appendChild(botaoExcluir);
-                    }
+                    const acoes = typeof window.criarBotoesAcoesLinhaImpressora === "function"
+                        ? window.criarBotoesAcoesLinhaImpressora(impressora, setor)
+                        : document.createElement("td");
                     linha.appendChild(acoes);
                     corpo.appendChild(linha);
                 });
@@ -775,6 +609,18 @@ atualizarHorario();
 
                     }
 
+                    ultimasImpressorasRecebidas = impressoras;
+                    const totalAlertas = impressoras.filter(
+                        imp => imp.alerta_mensagem || (imp.status_mensagem && ehAlertaStatusMensagemJS(imp.status_mensagem))
+                    ).length;
+                    const alertasElemento = document.getElementById("total-alertas-mensagem");
+                    if (alertasElemento) {
+                        alertasElemento.textContent = totalAlertas;
+                    }
+                    if (secaoMenuAtiva === "alertas") {
+                        renderizarAlertasMensagem();
+                    }
+
 
                 } catch (erro) {
 
@@ -880,7 +726,8 @@ atualizarHorario();
                     "formulario-saida-toner",
                     "area-historico",
                     "area-relatorio-impressoes",
-                    "area-relatorio-printer"
+                    "area-relatorio-printer",
+                    "area-alertas-mensagem"
                 ];
 
                 ids.forEach(function(id) {
@@ -1037,754 +884,6 @@ atualizarHorario();
 
          
 
-            function abrirRelatorioPrinter() {
-                esconderAreas();
-
-                const area = document.getElementById("area-relatorio-printer");
-                if (!area) {
-                    return;
-                }
-
-                area.style.display = "block";
-                carregarHistoricoPrinter();
-                const cartoes = document.querySelector(".cartoes");
-                if (cartoes) {
-                    cartoes.style.display = "none";
-                }
-
-                window.scrollTo({
-                    top: area.offsetTop - 20,
-                    behavior: "smooth"
-                });
-            }
-
-            let historicoPrinter = [];
-            let sequenciaHistoricoPrinter = 0;
-
-            async function carregarHistoricoPrinter() {
-                const status = document.getElementById("status-historico-printer");
-                const sequencia = ++sequenciaHistoricoPrinter;
-                try {
-                    const resposta = await api.buscarHistoricoPrinter();
-                    if (!resposta.ok) {
-                        throw new Error(`Não foi possível consultar o histórico (HTTP ${resposta.status}).`);
-                    }
-                    const dados = await resposta.json();
-                    if (sequencia !== sequenciaHistoricoPrinter) return;
-                    historicoPrinter = dados.relatorios;
-                    const meses = [...new Set(historicoPrinter.map(item => item.competencia))].sort();
-                    ["comparar-printer-a", "comparar-printer-b"].forEach((id, indice) => {
-                        const seletor = document.getElementById(id);
-                        const anterior = seletor.value;
-                        seletor.replaceChildren();
-                        meses.forEach(mes => {
-                            const opcao = document.createElement("option");
-                            opcao.value = mes;
-                            opcao.textContent = mes.split("-").reverse().join("/");
-                            seletor.appendChild(opcao);
-                        });
-                        if (meses.includes(anterior)) {
-                            seletor.value = anterior;
-                        } else if (meses.length) {
-                            seletor.value = meses[Math.max(0, meses.length - (indice === 0 ? 2 : 1))];
-                        }
-                    });
-                    const lista = document.getElementById("lista-historico-printer");
-                    lista.replaceChildren();
-                    if (!historicoPrinter.length) {
-                        const item = document.createElement("li");
-                        item.textContent = "Nenhum relatório salvo.";
-                        lista.appendChild(item);
-                    }
-                    historicoPrinter.forEach(relatorio => {
-                        const item = document.createElement("li");
-                        const categorias = Object.entries(relatorio.categorias)
-                            .map(([nome, valor]) => `${nome}: ${valor.toLocaleString("pt-BR")}`)
-                            .join("; ");
-                        item.appendChild(document.createTextNode(
-                            `${relatorio.setor} — ${relatorio.competencia.split("-").reverse().join("/")} — ` +
-                            `${relatorio.paginas.toLocaleString("pt-BR")} páginas (${categorias})` +
-                            (relatorio.pagina_metro_linear !== null
-                                ? `; página/metro linear: ${relatorio.pagina_metro_linear} (não somado)`
-                                : "") + " — "
-                        ));
-                        const link = document.createElement("a");
-                        link.href = `/api/relatorio-printer/historico/${relatorio.id}/pdf`;
-                        link.className = "text-blue-700 underline";
-                        link.textContent = "Baixar PDF";
-                        item.appendChild(link);
-                        lista.appendChild(item);
-                    });
-                    mostrarComparacaoPrinter();
-                    mostrarGraficoHistoricoPrinter();
-                } catch (erro) {
-                    if (sequencia !== sequenciaHistoricoPrinter) return;
-                    document.getElementById("grafico-inicio-printer").replaceChildren();
-                    document.getElementById("tabela-grafico-inicio-printer").hidden = true;
-                    const vazio = document.getElementById("grafico-inicio-vazio");
-                    vazio.textContent = "Não foi possível carregar os dados do gráfico.";
-                    vazio.hidden = false;
-                    status.textContent = erro.message || "Erro ao consultar o histórico.";
-                }
-            }
-
-            function mostrarGraficoHistoricoPrinter() {
-                const grafico = document.getElementById("grafico-inicio-printer");
-                const vazio = document.getElementById("grafico-inicio-vazio");
-                const tabela = document.getElementById("tabela-grafico-inicio-printer");
-                const corpo = document.getElementById("dados-grafico-inicio-printer");
-                grafico.replaceChildren();
-                corpo.replaceChildren();
-
-                const meses = [...new Set(historicoPrinter.map(item => item.competencia))].sort();
-                vazio.textContent = "Salve relatórios para visualizar o gráfico.";
-                vazio.hidden = meses.length > 0;
-                tabela.hidden = meses.length === 0;
-                if (!meses.length) {
-                    return;
-                }
-
-                const setores = [
-                    { nome: "Saúde", cor: "#1d4ed8" },
-                    { nome: "Tesouro", cor: "#047857" },
-                    { nome: "Educação", cor: "#d97706" }
-                ];
-                const largura = Math.max(640, 90 + meses.length * 140);
-                const inicioX = 80;
-                const baseY = 250;
-                const altura = 200;
-                const espacoMes = (largura - inicioX - 20) / meses.length;
-                const maximo = Math.max(1, ...historicoPrinter.map(item => item.paginas));
-                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("viewBox", `0 0 ${largura} 300`);
-                svg.setAttribute("width", largura);
-                svg.setAttribute("height", "300");
-                svg.style.maxWidth = "none";
-                const elemento = (tipo, atributos, texto) => {
-                    const no = document.createElementNS("http://www.w3.org/2000/svg", tipo);
-                    Object.entries(atributos).forEach(([nome, valor]) => no.setAttribute(nome, valor));
-                    if (texto !== undefined) {
-                        no.textContent = texto;
-                    }
-                    svg.appendChild(no);
-                    return no;
-                };
-                for (let passo = 0; passo <= 4; passo++) {
-                    const y = baseY - altura * passo / 4;
-                    elemento("line", { x1: inicioX, x2: largura - 10, y1: y, y2: y, stroke: "#d1d5db" });
-                    elemento("text", {
-                        x: inicioX - 8, y: y + 4, "text-anchor": "end",
-                        fill: "#374151", "font-size": "12"
-                    }, Math.round(maximo * passo / 4).toLocaleString("pt-BR"));
-                }
-                meses.forEach((mes, indice) => {
-                    const inicioMes = inicioX + indice * espacoMes;
-                    const linha = document.createElement("tr");
-                    const celulaMes = document.createElement("th");
-                    celulaMes.scope = "row";
-                    celulaMes.textContent = mes.split("-").reverse().join("/");
-                    linha.appendChild(celulaMes);
-                    elemento("text", {
-                        x: inicioMes + espacoMes / 2, y: baseY + 25,
-                        "text-anchor": "middle", fill: "#374151", "font-size": "12"
-                    }, celulaMes.textContent);
-                    setores.forEach((setor, indiceSetor) => {
-                        const registro = historicoPrinter.find(item =>
-                            item.competencia === mes && item.setor === setor.nome
-                        );
-                        const celula = document.createElement("td");
-                        celula.textContent = registro
-                            ? `${registro.paginas.toLocaleString("pt-BR")} páginas`
-                            : "Sem relatório";
-                        linha.appendChild(celula);
-                        if (!registro) {
-                            return;
-                        }
-                        const barraAltura = Math.max(2, registro.paginas / maximo * altura);
-                        const x = inicioMes + espacoMes / 2 + (indiceSetor - 1) * 32 - 12;
-                        const barra = elemento("rect", {
-                            x, y: baseY - barraAltura, width: 24, height: barraAltura,
-                            fill: setor.cor
-                        });
-                        const titulo = document.createElementNS("http://www.w3.org/2000/svg", "title");
-                        titulo.textContent = `${setor.nome}, ${celulaMes.textContent}: ${celula.textContent}`;
-                        barra.appendChild(titulo);
-                        if (registro.paginas === 0) {
-                            elemento("text", {
-                                x: x + 12, y: baseY - 5, "text-anchor": "middle",
-                                fill: "#374151", "font-size": "11"
-                            }, "0");
-                        }
-                    });
-                    corpo.appendChild(linha);
-                });
-                grafico.appendChild(svg);
-            }
-
-            function mostrarComparacaoPrinter() {
-                const mesA = document.getElementById("comparar-printer-a").value;
-                const mesB = document.getElementById("comparar-printer-b").value;
-                const corpo = document.getElementById("comparacao-printer");
-                corpo.replaceChildren();
-                ["Saúde", "Tesouro", "Educação"].forEach(setor => {
-                    const a = historicoPrinter.find(item => item.setor === setor && item.competencia === mesA);
-                    const b = historicoPrinter.find(item => item.setor === setor && item.competencia === mesB);
-                    const diferenca = a && b ? b.paginas - a.paginas : null;
-                    const linha = document.createElement("tr");
-                    [
-                        setor,
-                        a ? `${a.paginas.toLocaleString("pt-BR")} páginas` : "Sem relatório",
-                        b ? `${b.paginas.toLocaleString("pt-BR")} páginas` : "Sem relatório",
-                        diferenca === null ? "—" : `${diferenca > 0 ? "+" : ""}${diferenca.toLocaleString("pt-BR")} páginas`
-                    ].forEach(valor => {
-                        const celula = document.createElement("td");
-                        celula.textContent = valor;
-                        linha.appendChild(celula);
-                    });
-                    corpo.appendChild(linha);
-                });
-            }
-
-            async function salvarHistoricoPrinter(evento) {
-                evento.preventDefault();
-                const formulario = evento.currentTarget;
-                const botao = formulario.querySelector("button");
-                const status = document.getElementById("status-historico-printer");
-                const dados = new FormData(formulario);
-                botao.disabled = true;
-                status.textContent = "Verificando relatório...";
-                try {
-                    let resposta = await api.salvarHistoricoPrinter(dados);
-                    let conteudo = await resposta.json();
-                    if (resposta.status === 409 && conteudo.existente_sha256) {
-                        const info = conteudo.dados;
-                        if (!window.confirm(
-                            `Já existe relatório de ${info.setor} para ${info.competencia}. ` +
-                            `Substituir pelo novo PDF de ${info.paginas.toLocaleString("pt-BR")} páginas?`
-                        )) {
-                            status.textContent = "Substituição cancelada; o relatório anterior foi preservado.";
-                            return;
-                        }
-                        dados.set("substituir_sha256", conteudo.existente_sha256);
-                        resposta = await api.salvarHistoricoPrinter(dados);
-                        conteudo = await resposta.json();
-                    }
-                    if (!resposta.ok) {
-                        throw new Error(conteudo.erro || `Erro ao salvar (HTTP ${resposta.status}).`);
-                    }
-                    status.textContent = `${conteudo.mensagem} ${conteudo.dados.setor}, ` +
-                        `${conteudo.dados.competencia}: ${conteudo.dados.paginas.toLocaleString("pt-BR")} páginas.`;
-                    formulario.querySelector('input[type="file"]').value = "";
-                    await carregarHistoricoPrinter();
-                } catch (erro) {
-                    status.textContent = erro.message || "Não foi possível salvar o relatório.";
-                } finally {
-                    botao.disabled = false;
-                }
-            }
-
-            document.addEventListener("DOMContentLoaded", function() {
-                if (painelPode("report.analyze")) {
-                    carregarHistoricoPrinter();
-                }
-            });
-
-            let substituicoesRelatorio = [];
-
-            function limparSubstituicoesRelatorio() {
-                substituicoesRelatorio = [];
-            }
-
-            async function analisarRelatorioPrinter(
-                mensagemStatus = "",
-                substituicoes = substituicoesRelatorio
-            ) {
-                const entrada = document.getElementById("arquivo-relatorio-printer");
-                const botao = document.getElementById("botao-analisar-relatorio");
-                const erro = document.getElementById("erro-relatorio-printer");
-                const status = document.getElementById("status-aprovacao-relatorio");
-                const avisosArquivos = document.getElementById("avisos-arquivos-relatorio");
-                const resultado = document.getElementById("resultado-relatorio-printer");
-                const resumo = document.getElementById("resumo-relatorio-printer");
-                const lista = document.getElementById("lista-divergencias-printer");
-                const arquivos = entrada ? Array.from(entrada.files || []) : [];
-
-                if (erro) {
-                    erro.hidden = true;
-                    erro.textContent = "";
-                }
-                if (avisosArquivos) {
-                    avisosArquivos.hidden = true;
-                    avisosArquivos.replaceChildren();
-                }
-                if (status) {
-                    status.hidden = true;
-                    status.textContent = "";
-                }
-                if (resultado) {
-                    resultado.hidden = true;
-                }
-                if (arquivos.length === 0) {
-                    if (erro) {
-                        erro.textContent = "Selecione pelo menos um PDF do relatório PRINTER.";
-                        erro.hidden = false;
-                    }
-                    return;
-                }
-
-                const dados = new FormData();
-                arquivos.forEach(arquivo => dados.append("relatorios", arquivo));
-                dados.append("substituicoes", JSON.stringify(substituicoes));
-                if (botao) {
-                    botao.disabled = true;
-                    botao.textContent = "Analisando...";
-                }
-
-                try {
-                    const resposta = await api.analisarRelatorioPrinter(dados);
-                    const conteudo = await resposta.json();
-                    if (!resposta.ok) {
-                        const detalhes = (conteudo.arquivos_com_erro || [])
-                            .map(item => `${item.arquivo}: ${item.erro}`)
-                            .join(" ");
-                        throw new Error(
-                            [conteudo.erro, detalhes]
-                                .filter(Boolean)
-                                .join(" ") ||
-                                `Não foi possível analisar os relatórios (HTTP ${resposta.status}).`
-                        );
-                    }
-
-                    if (!resumo || !lista || !resultado) {
-                        throw new Error("A área de resultado do relatório não está disponível na página.");
-                    }
-
-                    resumo.textContent =
-                        `${conteudo.total_analisado} equipamento(s) analisado(s); ` +
-                        `${conteudo.total_divergencias} divergência(s) encontrada(s).` +
-                        (conteudo.total_substituicoes
-                            ? ` ${conteudo.total_substituicoes} substituição(ões) confirmada(s).`
-                            : "");
-                    lista.replaceChildren();
-
-                    if (avisosArquivos && conteudo.arquivos_com_erro.length > 0) {
-                        const tituloAvisos = document.createElement("strong");
-                        tituloAvisos.textContent =
-                            "Alguns arquivos não puderam ser analisados:";
-                        avisosArquivos.appendChild(tituloAvisos);
-
-                        const listaAvisos = document.createElement("ul");
-                        conteudo.arquivos_com_erro.forEach(item => {
-                            const aviso = document.createElement("li");
-                            aviso.textContent = `${item.arquivo}: ${item.erro}`;
-                            listaAvisos.appendChild(aviso);
-                        });
-                        avisosArquivos.appendChild(listaAvisos);
-                        avisosArquivos.hidden = false;
-                    }
-
-                    if (conteudo.divergencias.length === 0) {
-                        const mensagem = document.createElement("div");
-                        mensagem.className = "relatorio-sem-divergencias";
-                        mensagem.textContent = "Não foram identificadas divergências.";
-                        lista.appendChild(mensagem);
-                    } else {
-                        conteudo.divergencias.forEach(item => {
-                            const cartao = document.createElement("article");
-                            cartao.className = "divergencia-printer";
-
-                            const titulo = document.createElement("h4");
-                            titulo.textContent = item.detalhe;
-                            cartao.appendChild(titulo);
-
-                            [
-                                `Identificação PRINTER: ${item.codigo}`,
-                                `Número de série: ${item.serie}`,
-                                `Modelo: ${item.modelo}`,
-                                ...(conteudo.arquivos_analisados.length > 1
-                                    ? [`Arquivo: ${item.arquivo}`]
-                                    : []),
-                                `Local no relatório: ${item.local_relatorio}`,
-                                ...(item.local_cadastro
-                                    ? [`Local no cadastro: ${item.local_cadastro}`]
-                                    : [])
-                            ].forEach(texto => {
-                                const paragrafo = document.createElement("p");
-                                paragrafo.textContent = texto;
-                                cartao.appendChild(paragrafo);
-                            });
-
-                            const substituicaoConfirmada =
-                                substituicoes.some(substituicao =>
-                                    String(substituicao.serie)
-                                        .replace(/[^A-Z0-9]/gi, "")
-                                        .toUpperCase() ===
-                                    String(item.serie)
-                                        .replace(/[^A-Z0-9]/gi, "")
-                                        .toUpperCase()
-                                );
-
-                            if (
-                                item.tipo_divergencia === "local_divergente" &&
-                                substituicaoConfirmada
-                            ) {
-                                const aviso = document.createElement("p");
-                                aviso.textContent =
-                                    "Série nova confirmada como substituição. " +
-                                    "A diferença de local será mantida como divergência no e-mail; " +
-                                    "o cadastro não será alterado.";
-                                cartao.appendChild(aviso);
-                            } else if (
-                                item.tipo_divergencia === "local_divergente" &&
-                                painelPode("report.approve")
-                            ) {
-                                const aprovar = document.createElement("button");
-                                aprovar.type = "button";
-                                aprovar.className = "botao-aprovar-correcao";
-                                aprovar.textContent = "Aprovar correção do local";
-                                aprovar.addEventListener("click", () => {
-                                    aprovarCorrecaoRelatorio(
-                                        item.serie,
-                                        item.local_relatorio,
-                                        aprovar
-                                    );
-                                });
-                                cartao.appendChild(aprovar);
-
-                                const equivalente = document.createElement("button");
-                                equivalente.type = "button";
-                                equivalente.className = "botao-aprovar-correcao";
-                                equivalente.textContent = "Marcar como mesmo local";
-                                equivalente.addEventListener("click", () => {
-                                    aprovarEquivalenciaLocal(item, equivalente);
-                                });
-                                cartao.appendChild(equivalente);
-                            } else if (
-                                item.tipo_divergencia === "nao_encontrado" &&
-                                painelPode("report.approve")
-                            ) {
-                                const incluir = document.createElement("button");
-                                incluir.type = "button";
-                                incluir.className = "botao-aprovar-correcao";
-                                incluir.textContent = "Cadastrar impressora";
-                                incluir.addEventListener("click", () => {
-                                    aprovarInclusaoRelatorio(item, incluir);
-                                });
-                                cartao.appendChild(incluir);
-
-                                const substituicao =
-                                    document.createElement("button");
-                                substituicao.type = "button";
-                                substituicao.className =
-                                    "botao-aprovar-correcao";
-                                substituicao.textContent =
-                                    "Considerar substituição (mesmo IP)";
-                                substituicao.addEventListener("click", () => {
-                                    aprovarSubstituicaoRelatorio(
-                                        item,
-                                        substituicao
-                                    );
-                                });
-                                cartao.appendChild(substituicao);
-                            }
-
-                            lista.appendChild(cartao);
-                        });
-                    }
-
-                    document.getElementById("assunto-email-printer").value =
-                        conteudo.assunto_email;
-                    document.getElementById("corpo-email-printer").value =
-                        conteudo.corpo_email;
-                    resultado.hidden = false;
-                    if (status && mensagemStatus) {
-                        status.textContent = mensagemStatus;
-                        status.hidden = false;
-                    }
-                    return true;
-                } catch (falha) {
-                    if (erro) {
-                        erro.textContent = falha.message ||
-                            "Ocorreu um erro ao analisar o relatório.";
-                        erro.hidden = false;
-                    }
-                    return false;
-                } finally {
-                    if (botao) {
-                        botao.disabled = false;
-                        botao.textContent = "Analisar relatório";
-                    }
-                }
-            }
-
-            async function aprovarSubstituicaoRelatorio(item, botao) {
-                const erro = document.getElementById("erro-relatorio-printer");
-                const ip = window.prompt(
-                    `Informe o IP atual da impressora substituída (${item.serie}):`
-                );
-                if (ip === null || !ip.trim()) {
-                    return;
-                }
-
-                const confirmou = window.confirm(
-                    `Confirma que a impressora de série ${item.serie} substituiu ` +
-                    `a impressora cadastrada no IP ${ip.trim()}?\n\n` +
-                    "O cadastro não será alterado; a substituição será informada no e-mail."
-                );
-                if (!confirmou) {
-                    return;
-                }
-
-                if (botao) {
-                    botao.disabled = true;
-                    botao.textContent = "Conferindo substituição...";
-                }
-                if (erro) {
-                    erro.hidden = true;
-                    erro.textContent = "";
-                }
-
-                const substituicoes = [
-                    ...substituicoesRelatorio,
-                    {serie: item.serie, ip: ip.trim()}
-                ];
-                const sucesso = await analisarRelatorioPrinter(
-                    "Substituição confirmada pelo mesmo IP. O cadastro foi mantido e o e-mail foi atualizado.",
-                    substituicoes
-                );
-                if (sucesso) {
-                    substituicoesRelatorio = substituicoes;
-                } else if (botao) {
-                    botao.disabled = false;
-                    botao.textContent =
-                        "Considerar substituição (mesmo IP)";
-                }
-            }
-
-            async function aprovarCorrecaoRelatorio(serie, local, botao) {
-                const erro = document.getElementById("erro-relatorio-printer");
-                const confirmou = window.confirm(
-                    `Confirma atualizar o local da impressora ${serie} para "${local}"? ` +
-                    "O arquivo original será preservado."
-                );
-                if (!confirmou) {
-                    return;
-                }
-
-                if (botao) {
-                    botao.disabled = true;
-                    botao.textContent = "Atualizando...";
-                }
-                if (erro) {
-                    erro.hidden = true;
-                    erro.textContent = "";
-                }
-
-                try {
-                    const resposta = await api.aprovarCorrecaoPrinter({serie, local});
-                    const conteudo = await resposta.json();
-                    if (!resposta.ok) {
-                        throw new Error(
-                            conteudo.erro ||
-                            `Não foi possível aplicar a correção (HTTP ${resposta.status}).`
-                        );
-                    }
-
-                    const cartao = botao && botao.closest(".divergencia-printer");
-                    if (cartao) {
-                        cartao.remove();
-                    }
-
-                    await analisarRelatorioPrinter(
-                        "Correção aprovada e salva no arquivo atualizado. " +
-                        "A divergência e o modelo de e-mail foram recalculados."
-                    );
-                } catch (falha) {
-                    if (erro) {
-                        erro.textContent = falha.message ||
-                            "Não foi possível aplicar a correção aprovada.";
-                        erro.hidden = false;
-                    }
-                    if (botao) {
-                        botao.disabled = false;
-                        botao.textContent = "Aprovar correção do local";
-                    }
-                }
-            }
-
-            async function aprovarInclusaoRelatorio(item, botao) {
-                const erro = document.getElementById("erro-relatorio-printer");
-                const ip = window.prompt(
-                    `Informe o endereço IP da impressora ${item.serie}:`
-                );
-                if (ip === null || !ip.trim()) {
-                    return;
-                }
-
-                const confirmou = window.confirm(
-                    `Autoriza cadastrar a impressora?\n\n` +
-                    `Série: ${item.serie}\nModelo: ${item.modelo}\n` +
-                    `Local: ${item.local_relatorio}\nIP: ${ip.trim()}`
-                );
-                if (!confirmou) {
-                    return;
-                }
-
-                if (botao) {
-                    botao.disabled = true;
-                    botao.textContent = "Cadastrando...";
-                }
-                if (erro) {
-                    erro.hidden = true;
-                    erro.textContent = "";
-                }
-
-                try {
-                    const enviarInclusao = substituirIp =>
-                        api.aprovarInclusaoPrinter({
-                            serie: item.serie,
-                            modelo: item.modelo,
-                            local: item.local_relatorio,
-                            ip: ip.trim(),
-                            substituir_ip: substituirIp
-                        });
-                    let resposta = await enviarInclusao(false);
-                    let conteudo = await resposta.json();
-                    if (
-                        resposta.status === 409 &&
-                        conteudo.codigo === "ip_ja_cadastrado"
-                    ) {
-                        const registro = conteudo.registro_existente || {};
-                        const substituir = window.confirm(
-                            `O IP ${ip.trim()} já está cadastrado:\n` +
-                            `${registro.nome || "Nome não informado"}\n` +
-                            `Série atual: ${registro.serie || "não informada"}\n\n` +
-                            `Deseja substituir esse registro pela impressora do relatório?\n` +
-                            `Nova série: ${item.serie}\n` +
-                            `Novo local/modelo: ${item.local_relatorio} (${item.modelo})`
-                        );
-                        if (!substituir) {
-                            if (botao) {
-                                botao.disabled = false;
-                                botao.textContent = "Cadastrar impressora";
-                            }
-                            return;
-                        }
-
-                        resposta = await enviarInclusao(true);
-                        conteudo = await resposta.json();
-                    }
-
-                    if (!resposta.ok) {
-                        throw new Error(
-                            conteudo.erro ||
-                            `Não foi possível cadastrar a impressora (HTTP ${resposta.status}).`
-                        );
-                    }
-
-                    await analisarRelatorioPrinter(
-                        "Impressora cadastrada após sua aprovação. " +
-                        "A divergência e o modelo de e-mail foram recalculados."
-                    );
-                } catch (falha) {
-                    if (erro) {
-                        erro.textContent = falha.message ||
-                            "Não foi possível cadastrar a impressora aprovada.";
-                        erro.hidden = false;
-                    }
-                    if (botao) {
-                        botao.disabled = false;
-                        botao.textContent = "Cadastrar impressora";
-                    }
-                }
-            }
-
-            async function aprovarEquivalenciaLocal(item, botao) {
-                const erro = document.getElementById("erro-relatorio-printer");
-                const confirmou = window.confirm(
-                    `Confirma que estes nomes representam o mesmo local?\n\n` +
-                    `No relatório: ${item.local_relatorio}\n` +
-                    `No cadastro: ${item.local_cadastro}\n\n` +
-                    "A equivalência ficará salva para relatórios futuros, " +
-                    "sem alterar o nome principal do cadastro."
-                );
-                if (!confirmou) {
-                    return;
-                }
-
-                if (botao) {
-                    botao.disabled = true;
-                    botao.textContent = "Salvando equivalência...";
-                }
-                if (erro) {
-                    erro.hidden = true;
-                    erro.textContent = "";
-                }
-
-                try {
-                    const resposta = await api.aprovarEquivalenciaPrinter({
-                        serie: item.serie,
-                        local_relatorio: item.local_relatorio,
-                        local_cadastro: item.local_cadastro
-                    });
-                    const conteudo = await resposta.json();
-                    if (!resposta.ok) {
-                        throw new Error(
-                            conteudo.erro ||
-                            `Não foi possível salvar a equivalência (HTTP ${resposta.status}).`
-                        );
-                    }
-
-                    await analisarRelatorioPrinter(
-                        "Equivalência aprovada e salva para relatórios futuros. " +
-                        "A divergência e o modelo de e-mail foram recalculados."
-                    );
-                } catch (falha) {
-                    if (erro) {
-                        erro.textContent = falha.message ||
-                            "Não foi possível salvar a equivalência do local.";
-                        erro.hidden = false;
-                    }
-                    if (botao) {
-                        botao.disabled = false;
-                        botao.textContent = "Marcar como mesmo local";
-                    }
-                }
-            }
-
-            async function copiarEmailPrinter() {
-                const assunto = document.getElementById("assunto-email-printer");
-                const corpo = document.getElementById("corpo-email-printer");
-                const status = document.getElementById("status-copiar-email-printer");
-                const texto = `Assunto: ${assunto.value}\n\n${corpo.value}`;
-
-                try {
-                    await navigator.clipboard.writeText(texto);
-                } catch (_falha) {
-                    const temporario = document.createElement("textarea");
-                    temporario.value = texto;
-                    temporario.setAttribute("readonly", "");
-                    temporario.style.position = "fixed";
-                    temporario.style.opacity = "0";
-                    document.body.appendChild(temporario);
-                    temporario.select();
-                    const copiado = document.execCommand("copy");
-                    temporario.remove();
-                    if (!copiado) {
-                        if (status) {
-                            status.textContent = "Não foi possível copiar. Selecione e copie o texto manualmente.";
-                        }
-                        return;
-                    }
-                }
-
-                if (status) {
-                    status.textContent = "E-mail copiado.";
-                }
-            }
-
-
-
             function carregar_offline() {
 
                 resetarFiltrosTabela();
@@ -1845,43 +944,6 @@ atualizarHorario();
 
                 window.scrollTo({
                     top: 0,
-                    behavior: "smooth"
-                });
-            }
-
-            /* ==================================================
-            TONERS BAIXOS
-             ================================================== */
-            async function mostrarTonerBaixo() {
-
-                resetarFiltrosTabela();
-                esconderAreas();
-
-                const lista = document.getElementById("area-lista");
-
-                if (!lista) {
-                    console.error("ERRO: area-lista não encontrada.");
-                    return;
-                }
-
-                lista.style.display = "block";
-                const tabela =
-                    document.getElementById("tabela-impressoras");
-                if (tabela) {
-                    tabela.classList.add("tabela-impressoras-toner-baixo");
-                }
-
-                const titulo = document.getElementById("titulo-grupo");
-
-                if (titulo) {
-                    titulo.textContent = "Toners baixos";
-                }
-                filtroTonerBaixo = true;
-                atualizarDescricaoTonerBaixo();
-                filtrarTabelaDashboard();
-
-                window.scrollTo({
-                    top: lista.offsetTop - 20,
                     behavior: "smooth"
                 });
             }
@@ -2199,7 +1261,7 @@ atualizarHorario();
                     const corresponde = normalizar(linha.dataset.buscaEstoque).includes(termo);
                     linha.hidden = !corresponde;
                     if (corresponde) visiveis++;
-                });Rem
+                });
                 let vazio = document.getElementById("estoque-sem-resultados");
                 if (linhas.length && !visiveis) {
                     if (!vazio) {
@@ -2214,13 +1276,81 @@ atualizarHorario();
             }
 
             let requisicaoRelatorioImpressoes = 0;
+            let relatorioImpressoesDados = null;
+            let pastaAtivaRelatorio = "todas";
+
+            function classificarPastaSetorJS(grupo) {
+                const g = String(grupo || "").trim().toUpperCase();
+                if (g === "SEMSA") return "Saúde";
+                if (g === "SEMED") return "Educação";
+                return "Tesouro";
+            }
 
             function alterarMesRelatorioImpressoes() {
                 requisicaoRelatorioImpressoes++;
+                pastaAtivaRelatorio = "todas";
                 document.getElementById("resultado-relatorio-impressoes").hidden = true;
                 document.getElementById("baixar-relatorio-impressoes").hidden = true;
                 document.getElementById("status-relatorio-impressoes").textContent =
                     "Clique em Consultar para atualizar o relatório.";
+            }
+
+            function filtrarPastaRelatorio(pasta) {
+                pastaAtivaRelatorio = pasta;
+                [
+                    { id: "aba-relatorio-todas", chave: "todas" },
+                    { id: "aba-relatorio-saude", chave: "Saúde" },
+                    { id: "aba-relatorio-tesouro", chave: "Tesouro" },
+                    { id: "aba-relatorio-educacao", chave: "Educação" }
+                ].forEach(({ id, chave }) => {
+                    const btn = document.getElementById(id);
+                    if (btn) {
+                        btn.setAttribute("aria-pressed", chave === pasta ? "true" : "false");
+                    }
+                });
+
+                const corpo = document.getElementById("corpo-relatorio-impressoes");
+                if (!corpo) return;
+                const linhas = corpo.querySelectorAll("tr[data-pasta]");
+                let visiveis = 0;
+                linhas.forEach(linha => {
+                    const exibir = pasta === "todas" || linha.dataset.pasta === pasta;
+                    linha.hidden = !exibir;
+                    if (exibir) visiveis++;
+                });
+
+                let avisoVazio = document.getElementById("aviso-relatorio-pasta-vazia");
+                if (visiveis === 0 && linhas.length > 0) {
+                    if (!avisoVazio) {
+                        avisoVazio = document.createElement("tr");
+                        avisoVazio.id = "aviso-relatorio-pasta-vazia";
+                        avisoVazio.innerHTML = `<td colspan="11" class="text-center py-6 text-gray-500">Nenhuma impressora encontrada para a pasta ${escaparHtml(pasta)}.</td>`;
+                        corpo.appendChild(avisoVazio);
+                    }
+                } else if (avisoVazio) {
+                    avisoVazio.remove();
+                }
+
+                if (!relatorioImpressoesDados) return;
+                const numero = valor => valor === null ? "—" : valor.toLocaleString("pt-BR");
+                const resumo = document.getElementById("resumo-relatorio-impressoes");
+                const download = document.getElementById("baixar-relatorio-impressoes");
+                const campoMes = document.getElementById("mes-relatorio-impressoes");
+                const mes = campoMes ? campoMes.value : "";
+
+                if (pasta === "todas") {
+                    resumo.textContent =
+                        `Todas as pastas — Total calculado: ${relatorioImpressoesDados.total_calculado === null ? "sem dados" : `${numero(relatorioImpressoesDados.total_calculado)} páginas`} (${relatorioImpressoesDados.itens.length} equipamentos). Equipamentos sem total: ${relatorioImpressoesDados.sem_total}.`;
+                    if (download) download.href = `/api/relatorio-impressoes/excel?mes=${encodeURIComponent(mes)}`;
+                } else {
+                    const info = (relatorioImpressoesDados.totais_por_pasta || {})[pasta] || {};
+                    const totalCalc = info.total_calculado;
+                    const semTot = info.sem_total || 0;
+                    const qtd = info.quantidade_equipamentos !== undefined ? info.quantidade_equipamentos : visiveis;
+                    resumo.textContent =
+                        `Pasta ${pasta} — Total calculado: ${totalCalc === null || totalCalc === undefined ? "sem dados" : `${numero(totalCalc)} páginas`} (${qtd} equipamentos). Equipamentos sem total: ${semTot}.`;
+                    if (download) download.href = `/api/relatorio-impressoes/excel?mes=${encodeURIComponent(mes)}&pasta=${encodeURIComponent(pasta)}`;
+                }
             }
 
             function abrirRelatorioImpressoes() {
@@ -2254,6 +1384,60 @@ atualizarHorario();
                     const dados = await resposta.json();
                     if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar o relatório.");
                     if (requisicao !== requisicaoRelatorioImpressoes || secaoMenuAtiva !== "relatorio-impressoes") return;
+
+                    // Classifica a pasta em cada item caso o backend ainda não tenha enviado
+                    dados.itens.forEach(item => {
+                        item.pasta = item.pasta || classificarPastaSetorJS(item.grupo);
+                    });
+
+                    // Calcula totais por pasta caso o backend antigo não tenha retornado
+                    const totaisCalculados = {
+                        "Saúde": { total_calculado: 0, sem_total: 0, quantidade_equipamentos: 0 },
+                        "Tesouro": { total_calculado: 0, sem_total: 0, quantidade_equipamentos: 0 },
+                        "Educação": { total_calculado: 0, sem_total: 0, quantidade_equipamentos: 0 }
+                    };
+                    let totalGeralCalculado = 0;
+                    let semTotalGeral = 0;
+                    let temAlgumCalculado = false;
+
+                    dados.itens.forEach(item => {
+                        const p = item.pasta;
+                        if (!totaisCalculados[p]) {
+                            totaisCalculados[p] = { total_calculado: 0, sem_total: 0, quantidade_equipamentos: 0 };
+                        }
+                        totaisCalculados[p].quantidade_equipamentos++;
+                        if (item.impressoes !== null && item.impressoes !== undefined) {
+                            totaisCalculados[p].total_calculado += item.impressoes;
+                            totalGeralCalculado += item.impressoes;
+                            temAlgumCalculado = true;
+                        } else {
+                            totaisCalculados[p].sem_total++;
+                            semTotalGeral++;
+                        }
+                    });
+
+                    if (!dados.totais_por_pasta || !dados.totais_por_pasta["Saúde"]) {
+                        dados.totais_por_pasta = totaisCalculados;
+                    }
+                    if (dados.total_calculado === undefined || dados.total_calculado === null) {
+                        dados.total_calculado = temAlgumCalculado ? totalGeralCalculado : null;
+                    }
+                    if (dados.sem_total === undefined || dados.sem_total === null) {
+                        dados.sem_total = semTotalGeral;
+                    }
+
+                    relatorioImpressoesDados = dados;
+
+                    const totais = dados.totais_por_pasta || {};
+                    const atualizarBadge = (id, qtd) => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = qtd;
+                    };
+                    atualizarBadge("contagem-relatorio-todas", dados.itens.length);
+                    atualizarBadge("contagem-relatorio-saude", (totais["Saúde"] && totais["Saúde"].quantidade_equipamentos) || 0);
+                    atualizarBadge("contagem-relatorio-tesouro", (totais["Tesouro"] && totais["Tesouro"].quantidade_equipamentos) || 0);
+                    atualizarBadge("contagem-relatorio-educacao", (totais["Educação"] && totais["Educação"].quantidade_equipamentos) || 0);
+
                     const numero = valor => valor === null ? "—" : valor.toLocaleString("pt-BR");
                     const leitura = (valor, data, erro) => {
                         if (valor === null) {
@@ -2272,11 +1456,16 @@ atualizarHorario();
                         const final = item.cor_coletado_final ? item.cor_coletado_final.replace("T", " ") : item.cor_erro_final || "Não registrada";
                         return `Início: ${escaparHtml(inicial)}<br>Fim: ${escaparHtml(final)}`;
                     };
+                    const estiloBadgePasta = pasta => {
+                        if (pasta === "Saúde") return "bg-emerald-100 text-emerald-800";
+                        if (pasta === "Educação") return "bg-amber-100 text-amber-800";
+                        return "bg-blue-100 text-blue-800";
+                    };
                     const corpo = document.getElementById("corpo-relatorio-impressoes");
                     corpo.innerHTML = dados.itens.length ? dados.itens.map(item => `
-                        <tr>
+                        <tr data-pasta="${escaparHtml(item.pasta)}">
                             <td><strong>${escaparHtml(item.nome)}</strong><br><small>${escaparHtml(item.modelo || "Modelo não informado")}</small></td>
-                            <td>${escaparHtml(item.grupo || "Não informado")}<br><small>Patrimônio: ${escaparHtml(item.patrimonio || "Não informado")}</small></td>
+                            <td><span class="inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${estiloBadgePasta(item.pasta)}">${escaparHtml(item.pasta)}</span> ${escaparHtml(item.grupo || "Não informado")}<br><small>Patrimônio: ${escaparHtml(item.patrimonio || "Não informado")}</small></td>
                             <td>${leitura(item.contador_inicial, item.coletado_inicial, item.erro_inicial)}</td>
                             <td>${leitura(item.contador_final, item.coletado_final, item.erro_final)}</td>
                             <td>${numero(item.impressoes)}</td>
@@ -2287,9 +1476,8 @@ atualizarHorario();
                             <td>${categoria(item, "nivel_3")}</td>
                             <td>${horariosCor(item)}</td>
                         </tr>`).join("") : '<tr><td colspan="11">Nenhuma impressora cadastrada ou leitura encontrada.</td></tr>';
-                    document.getElementById("resumo-relatorio-impressoes").textContent =
-                        `Total dos equipamentos calculados: ${dados.total_calculado === null ? "sem dados" : `${numero(dados.total_calculado)} páginas`}. Equipamentos sem total: ${dados.sem_total}.`;
-                    download.href = `/api/relatorio-impressoes/excel?mes=${encodeURIComponent(mes)}`;
+
+                    filtrarPastaRelatorio(pastaAtivaRelatorio);
                     download.hidden = false;
                     resultado.hidden = false;
                     status.textContent = `Comparação das leituras de ${dados.inicio} e ${dados.fim}.`;
@@ -2958,6 +2146,134 @@ atualizarHorario();
                 });
 
             }
+
+            /* ======================================================
+            ALERTAS DO VISOR (STATUS DA MENSAGEM)
+            ====================================================== */
+
+            let ultimasImpressorasRecebidas = [];
+
+            const MENSAGENS_NORMAIS_VISOR_JS = new Set([
+                "pronto", "pronto.", "pronta", "pronta.",
+                "em espera", "em espera...", "em espera.",
+                "imprimindo", "imprimindo...", "imprimindo.",
+                "processando", "processando...", "processando.",
+                "dormir", "modo de suspensao", "suspensao", "modo de suspensão", "suspensão", "repouso",
+                "economia de energia", "modo economia de energia",
+                "aquecendo", "aquecendo...", "aquecendo.",
+                "aguardando", "aguarde...", "aguarde.", "aguarde",
+                "conectando", "conectando...",
+                "pronto para imprimir", "pronto a imprimir",
+                "ready", "sleep", "printing", "processing", "warm up", "warming up", "standby", "idle"
+            ]);
+
+            function ehAlertaStatusMensagemJS(mensagem) {
+                if (!mensagem) return false;
+                const limpa = String(mensagem).trim();
+                const normalizada = limpa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\.+$/, "");
+                if (MENSAGENS_NORMAIS_VISOR_JS.has(normalizada)) return false;
+                if (["em espera", "imprimindo", "processando", "pronto", "pronta", "dormir", "suspens", "repouso", "economia", "aquecendo", "aguardando"].some(p => normalizada.startsWith(p))) {
+                    return false;
+                }
+                return true;
+            }
+
+            function mostrarAlertasMensagem() {
+                esconderAreas();
+                const area = document.getElementById("area-alertas-mensagem");
+                if (!area) return;
+                area.style.display = "block";
+                renderizarAlertasMensagem();
+                window.scrollTo({
+                    top: area.offsetTop - 20,
+                    behavior: "smooth"
+                });
+            }
+
+            function renderizarAlertasMensagem() {
+                const corpo = document.getElementById("corpo-tabela-alertas-mensagem");
+                const badge = document.getElementById("badge-resumo-alertas-mensagem");
+                if (!corpo) return;
+
+                const impressorasComAlerta = (ultimasImpressorasRecebidas || []).filter(
+                    imp => imp.alerta_mensagem || (imp.status_mensagem && ehAlertaStatusMensagemJS(imp.status_mensagem))
+                );
+
+                if (badge) {
+                    if (impressorasComAlerta.length > 0) {
+                        badge.className = "inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 ring-1 ring-inset ring-red-600/20";
+                        badge.textContent = `${impressorasComAlerta.length} alerta(s) ativo(s)`;
+                    } else {
+                        badge.className = "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20";
+                        badge.textContent = "Nenhum alerta ativo";
+                    }
+                }
+
+                if (!impressorasComAlerta.length) {
+                    corpo.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center py-8 text-gray-500">
+                                <div class="text-base font-semibold text-gray-700">Nenhum alerta ou erro detectado no momento</div>
+                                <p class="mt-1 text-sm text-gray-500">Todas as impressoras online estão operando normalmente (Pronto / Em espera).</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                corpo.innerHTML = impressorasComAlerta.map(imp => {
+                    const nome = escaparHtml(imp.nome || "Não informado");
+                    const setor = escaparHtml(imp.grupo || imp.setor || "Não informado");
+                    const modelo = escaparHtml(imp.modelo || "Não informado");
+                    const ip = escaparHtml(imp.ip || "");
+                    const msg = escaparHtml(imp.status_mensagem || "Alerta de status");
+
+                    return `
+                        <tr data-busca-alerta="${escaparHtml(`${imp.nome} ${imp.grupo} ${imp.ip} ${imp.status_mensagem}`)}">
+                            <td>
+                                <strong>${nome}</strong>
+                                ${imp.patrimonio ? `<br><small class="text-gray-500">Patrimônio: ${escaparHtml(imp.patrimonio)}</small>` : ""}
+                            </td>
+                            <td>${setor}</td>
+                            <td>${modelo}</td>
+                            <td>
+                                <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-800">${ip}</code>
+                            </td>
+                            <td>
+                                <span class="inline-flex items-center gap-1.5 rounded-md bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 ring-1 ring-inset ring-red-600/10">
+                                    ⚠️ ${msg}
+                                </span>
+                            </td>
+                            <td class="text-right">
+                                <a href="http://${ip}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0b5cab] shadow-sm transition hover:bg-gray-50 hover:text-[#094c8e]">
+                                    Abrir página web ↗
+                                </a>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+
+                const busca = document.getElementById("busca-alertas-mensagem");
+                if (busca && busca.value.trim()) {
+                    filtrarAlertasMensagem(busca.value);
+                }
+            }
+
+            function filtrarAlertasMensagem(valor) {
+                const normalizar = texto => String(texto || "").normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .toLocaleLowerCase().trim();
+                const termo = normalizar(valor);
+                const corpo = document.getElementById("corpo-tabela-alertas-mensagem");
+                if (!corpo) return;
+                const linhas = corpo.querySelectorAll("tr[data-busca-alerta]");
+                linhas.forEach(linha => {
+                    const texto = normalizar(linha.dataset.buscaAlerta);
+                    linha.hidden = !texto.includes(termo);
+                });
+            }
+
             /* ======================================================
             FECHAR CADASTRO
             ====================================================== */
@@ -3177,323 +2493,17 @@ atualizarHorario();
                             .appendChild(areahistorico);
                     }
 
-                    function criarTabela(lista, tipo) {
+                    window.montarAreaHistorico(areahistorico, dados);
 
-                        if (!lista || lista.length === 0) {
-
-                            return `
-                                <div class="alert alert-info">
-                                    Nenhum registro encontrado.
-                                </div>
-                            `;
-                        }
-
-                        if (
-                            tipo === "ENTRADAS" ||
-                            tipo === "SAIDAS" ||
-                            tipo === "AUTOMATICAS"
-                        ) {
-                            const colunaLocal =
-                                tipo === "AUTOMATICAS"
-                                    ? "<th>Local</th>"
-                                    : "";
-                            const colunasImpressora =
-                                tipo === "ENTRADAS"
-                                    ? ""
-                                    : `<th>IP</th>${colunaLocal}<th>Patrimônio</th>`;
-                            const colunaResponsavel =
-                                tipo === "AUTOMATICAS"
-                                    ? ""
-                                    : "<th>Responsável</th>";
-
-                            return `
-                                <div class="table-responsive">
-
-                                    <table class="table table-striped table-hover">
-
-                                        <thead class="table-dark">
-
-                                            <tr>
-                                                <th>Data</th>
-                                                <th>Tipo</th>
-                                                <th>Toner</th>
-                                                <th>Quantidade</th>
-                                                ${colunasImpressora}
-                                                ${colunaResponsavel}
-                                                <th>Observação</th>
-                                            </tr>
-
-                                        </thead>
-
-                                        <tbody>
-
-                                            ${lista.map(item => `
-
-                                                <tr>
-
-                                                    <td>
-                                                        ${item.data || "-"}
-                                                    </td>
-
-                                                    <td>
-                                                        ${item.tipo || "-"}
-                                                    </td>
-
-                                                    <td>
-                                                        ${item.toner || "-"}
-                                                    </td>
-
-                                                    <td>
-                                                        ${item.quantidade || "-"}
-                                                    </td>
-
-                                                    ${
-                                                        tipo === "ENTRADAS"
-                                                            ? ""
-                                                            : `
-                                                                <td>${item.ip_impressora || "-"}</td>
-                                                                ${
-                                                                    tipo === "AUTOMATICAS"
-                                                                        ? `<td>${item.local_impressora || "-"}</td>`
-                                                                        : ""
-                                                                }
-                                                                <td>${item.patrimonio || "-"}</td>
-                                                            `
-                                                    }
-
-                                                    ${
-                                                        tipo === "AUTOMATICAS"
-                                                            ? ""
-                                                            : `<td>${item.responsavel || "-"}</td>`
-                                                    }
-
-                                                    <td>
-                                                        ${item.observacao || "-"}
-                                                    </td>
-
-                                                </tr>
-
-                                            `).join("")}
-
-                                        </tbody>
-
-                                    </table>
-
-                                </div>
-                            `;
-                        }
-
-                        return `
-                            <div class="table-responsive">
-
-                                <table class="table table-striped table-hover">
-
-                                    <thead class="table-dark">
-
-                                        <tr>
-                                            <th>Data</th>
-                                            <th>Modelo / Local</th>
-                                            <th>IP</th>
-                                            <th>Patrimônio</th>
-                                            <th>Tempo Offline</th>
-                                        </tr>
-
-                                    </thead>
-
-                                    <tbody>
-
-                                        ${lista.map(item => `
-
-                                            <tr>
-
-                                                <td>
-                                                    ${item.data || "-"}
-                                                </td>
-
-                                                <td>
-                                                    ${item.modelo || "-"}
-                                                </td>
-
-                                                <td>
-                                                    ${item.ip_impressora || "-"}
-                                                </td>
-
-                                                <td>
-                                                    ${item.patrimonio || "-"}
-                                                </td>
-
-                                                <td>
-                                                    <strong>
-                                                        ${item.duracao || "-"}
-                                                    </strong>
-                                                </td>
-
-                                            </tr>
-
-                                        `).join("")}
-
-                                    </tbody>
-
-                                </table>
-
-                            </div>
-                        `;
-                    }
-
-                    const criarSecaoHistorico = (titulo, lista, tipo) => `
-                        <section class="historico-secao">
-                            <div class="historico-secao-cabecalho">
-                                <h4>${titulo}</h4>
-                                <span class="historico-contagem">
-                                    ${Array.isArray(lista) ? lista.length : 0}
-                                </span>
-                            </div>
-                            ${criarTabela(lista, tipo)}
-                        </section>
-                    `;
-
-                    areahistorico.innerHTML = `
-                        <div class="cabecalho-lista">
-                            <h3>Histórico de movimentações</h3>
-                            <p class="descricao-secao">
-                                As contagens consideram os registros exibidos: até ${dados.paginacao.limite} entradas e saídas manuais da página, todas as trocas automáticas e eventos offline de hoje. Cada troca automática é uma saída, contada uma única vez.
-                            </p>
-                        </div>
-
-                        <div class="historico-abas" role="tablist" aria-label="Categorias do histórico">
-                            <button
-                                id="barra-entradas"
-                                class="historico-aba"
-                                type="button"
-                                role="tab"
-                                aria-selected="false"
-                                aria-controls="historico-painel-entradas"
-                                onclick="mostrarAbahistorico('entradas')">
-                                <span>Entradas</span>
-                                <span class="historico-aba-contagem">${dados.entradas.length}</span>
-                            </button>
-                            <button
-                                id="barra-saidas"
-                                class="historico-aba"
-                                type="button"
-                                role="tab"
-                                aria-selected="false"
-                                aria-controls="historico-painel-saidas"
-                                onclick="mostrarAbahistorico('saidas')">
-                                <span>Saídas</span>
-                                <span class="historico-aba-contagem">${dados.saidas.length + dados.saidas_automaticas.length}</span>
-                            </button>
-                            <button
-                                id="barra-geral"
-                                class="historico-aba ativa"
-                                type="button"
-                                role="tab"
-                                aria-selected="true"
-                                aria-controls="historico-painel-geral"
-                                onclick="mostrarAbahistorico('geral')">
-                                <span>Geral</span>
-                                <span class="historico-aba-contagem">${
-                                    dados.entradas.length +
-                                    dados.saidas.length +
-                                    dados.saidas_automaticas.length +
-                                    dados.offline.length
-                                }</span>
-                            </button>
-                        </div>
-
-                        <div
-                            id="historico-painel-entradas"
-                            class="historico-painel"
-                            role="tabpanel"
-                            aria-labelledby="barra-entradas"
-                            hidden>
-                            ${criarSecaoHistorico(
-                                "Entradas de toner",
-                                dados.entradas,
-                                "ENTRADAS"
-                            )}
-                        </div>
-
-                        <div
-                            id="historico-painel-saidas"
-                            class="historico-painel"
-                            role="tabpanel"
-                            aria-labelledby="barra-saidas"
-                            hidden>
-                            ${criarSecaoHistorico(
-                                "Saídas manuais de toner",
-                                dados.saidas,
-                                "SAIDAS"
-                            )}
-                            ${criarSecaoHistorico(
-                                "Trocas automáticas (saídas)",
-                                dados.saidas_automaticas,
-                                "AUTOMATICAS"
-                            )}
-                        </div>
-
-                        <div
-                            id="historico-painel-geral"
-                            class="historico-painel"
-                            role="tabpanel"
-                            aria-labelledby="barra-geral">
-                            ${criarSecaoHistorico(
-                                "Entradas de toner",
-                                dados.entradas,
-                                "ENTRADAS"
-                            )}
-                            ${criarSecaoHistorico(
-                                "Saídas manuais de toner",
-                                dados.saidas,
-                                "SAIDAS"
-                            )}
-                            ${criarSecaoHistorico(
-                                "Trocas automáticas (saídas)",
-                                dados.saidas_automaticas,
-                                "AUTOMATICAS"
-                            )}
-                            ${criarSecaoHistorico(
-                                "Impressoras offline",
-                                dados.offline,
-                                "OFFLINE"
-                            )}
-                        </div>
-                    `;
-
-
-                    window.mostrarAbahistorico =
-                        function(tipo) {
-                            const tab = document.getElementById(
-                                `barra-${tipo}`
-                            );
-                            const painel = document.getElementById(
-                                `historico-painel-${tipo}`
-                            );
-
-                            if (!tab || !painel) {
-                                return;
-                            }
-
-                            document
-                                .querySelectorAll(".historico-aba")
-                                .forEach(botao => {
-                                    const selecionada = botao === tab;
-                                    botao.classList.toggle(
-                                        "ativa",
-                                        selecionada
-                                    );
-                                    botao.setAttribute(
-                                        "aria-selected",
-                                        String(selecionada)
-                                    );
-                                });
-
-                            document
-                                .querySelectorAll(".historico-painel")
-                                .forEach(secao => {
-                                    secao.hidden = secao !== painel;
-                                });
-                        };
+                    window.montarAbasHistorico(areahistorico, {
+                        entradas: dados.entradas.length,
+                        saidas: dados.saidas.length + dados.saidas_automaticas.length,
+                        geral:
+                            dados.entradas.length +
+                            dados.saidas.length +
+                            dados.saidas_automaticas.length +
+                            dados.offline.length
+                    });
 
 
                     areahistorico.style.display =
@@ -4167,66 +3177,9 @@ atualizarHorario();
 BARRA LATERAL RECOLHÍVEL
 ====================================================== */
 
-function alternarMenu() {
-    const corpo = document.body;
-    const btnToggle = document.getElementById("btn-toggle-menu");
-
-    if (window.matchMedia("(max-width: 768px)").matches) {
-        const menuAberto = corpo.classList.toggle("menu-aberto-mobile");
-        const acao = menuAberto ? "Fechar" : "Abrir";
-
-        if (btnToggle) {
-            btnToggle.setAttribute("aria-expanded", String(menuAberto));
-            btnToggle.setAttribute("aria-label", `${acao} menu`);
-            btnToggle.setAttribute("title", `${acao} menu`);
-            const texto = btnToggle.querySelector(".texto-toggle");
-            if (texto) {
-                texto.textContent = `${acao} Menu`;
-            }
-        }
-
-        return;
-    }
-
-    corpo.classList.remove("menu-aberto-mobile");
-    const estaRecolhido = corpo.classList.toggle("menu-recolhido");
-
-    try {
-        localStorage.setItem("menu_recolhido", estaRecolhido ? "1" : "0");
-    } catch (erro) {
-        console.error("Não foi possível salvar o estado do menu:", erro);
-    }
-
-    if (btnToggle) {
-        btnToggle.setAttribute("aria-expanded", String(!estaRecolhido));
-        btnToggle.setAttribute(
-            "title",
-            estaRecolhido ? "Expandir menu lateral" : "Recolher menu lateral"
-        );
-        btnToggle.setAttribute(
-            "aria-label",
-            estaRecolhido ? "Expandir menu lateral" : "Recolher menu lateral"
-        );
-        const texto = btnToggle.querySelector(".texto-toggle");
-        if (texto) {
-            texto.textContent =
-                estaRecolhido ? "Expandir Menu" : "Recolher Menu";
-        }
-    }
-}
-
-function focarPesquisa() {
-    if (document.body.classList.contains("menu-recolhido")) {
-        alternarMenu();
-    }
-    const inputPesquisa = document.getElementById("pesquisa");
-    if (inputPesquisa) {
-        setTimeout(() => inputPesquisa.focus(), 150);
-    }
-}
-
-window.alternarMenu = alternarMenu;
-window.focarPesquisa = focarPesquisa;
+window.filtrarPastaRelatorio = filtrarPastaRelatorio;
+window.mostrarAlertasMensagem = mostrarAlertasMensagem;
+window.filtrarAlertasMensagem = filtrarAlertasMensagem;
 
 
-w
+

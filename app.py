@@ -1196,51 +1196,70 @@ def exportar_relatorio_impressoes():
         texto = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(valor or ""))
         return "'" + texto if texto.lstrip().startswith(("=", "+", "-", "@")) else texto
 
-    planilha = openpyxl.Workbook()
-    aba = planilha.active
-    aba.title = "Impressões"
-    aba.append(["Relatório mensal de impressões", dados["mes"]])
-    aba.append(["Início", dados["inicio"], "Fim", dados["fim"]])
-    aba.append(["Diferença entre leituras. P&B e níveis de cor incluem cópias e impressões, sem fax; são independentes do contador geral. Confira datas e leituras ausentes."])
-    aba.append(["Total calculado", dados["total_calculado"], "Equipamentos sem total", dados["sem_total"]])
-    cabecalhos = [
-        "Local", "Setor", "Patrimônio", "Modelo", "IP", "Contador inicial",
-        "Data e hora inicial", "Contador final", "Data e hora final", "Impressões", "Situação",
-        "Observação inicial", "Observação final",
-        "Modelo previsto para coleta de cor", "Data e hora inicial cor", "Data e hora final cor",
-        "Observação inicial cor", "Observação final cor",
-    ]
-    for descricao in ("P&B", "Cor nível 1", "Cor nível 2", "Cor nível 3"):
-        cabecalhos.extend([f"{descricao} inicial", f"{descricao} final", f"{descricao} impressões", f"{descricao} situação"])
-    aba.append(cabecalhos)
-    for item in dados["itens"]:
-        linha = [
-            texto_planilha(item["nome"]), texto_planilha(item["grupo"]),
-            texto_planilha(item["patrimonio"]), texto_planilha(item["modelo"]),
-            texto_planilha(item["ip"]), item["contador_inicial"], item["coletado_inicial"],
-            item["contador_final"], item["coletado_final"], item["impressoes"],
-            texto_planilha(item["situacao"]), texto_planilha(item["erro_inicial"]),
-            texto_planilha(item["erro_final"]),
-            "Sim" if item["cor_aplicavel"] else "Não",
-            item["cor_coletado_inicial"], item["cor_coletado_final"],
-            texto_planilha(item["cor_erro_inicial"]), texto_planilha(item["cor_erro_final"]),
+    def preencher_aba(aba, titulo_aba, itens_aba):
+        aba.title = titulo_aba
+        calculados = [item["impressoes"] for item in itens_aba if item["impressoes"] is not None]
+        total_calc = sum(calculados) if calculados else None
+        sem_tot = sum(item["impressoes"] is None for item in itens_aba)
+
+        aba.append(["Relatório mensal de impressões", dados["mes"], f"Pasta: {titulo_aba}"])
+        aba.append(["Início", dados["inicio"], "Fim", dados["fim"]])
+        aba.append(["Diferença entre leituras. P&B e níveis de cor incluem cópias e impressões, sem fax; são independentes do contador geral. Confira datas e leituras ausentes."])
+        aba.append(["Total calculado", total_calc, "Equipamentos sem total", sem_tot, "Total de equipamentos", len(itens_aba)])
+        cabecalhos = [
+            "Local", "Setor", "Patrimônio", "Modelo", "IP", "Contador inicial",
+            "Data e hora inicial", "Contador final", "Data e hora final", "Impressões", "Situação",
+            "Observação inicial", "Observação final",
+            "Modelo previsto para coleta de cor", "Data e hora inicial cor", "Data e hora final cor",
+            "Observação inicial cor", "Observação final cor",
         ]
-        for chave in ("preto_branco", "nivel_1", "nivel_2", "nivel_3"):
-            categoria = item["categorias_cor"][chave]
-            linha.extend([
-                categoria["inicial"], categoria["final"], categoria["impressoes"],
-                texto_planilha(categoria["situacao"] if item["cor_aplicavel"] else "Não disponível"),
-            ])
-        aba.append(linha)
-    aba.freeze_panes = "A6"
-    aba.auto_filter.ref = f"A5:{openpyxl.utils.get_column_letter(len(cabecalhos))}{max(5, aba.max_row)}"
-    for celula in aba[5]:
-        celula.font = openpyxl.styles.Font(bold=True, color="FFFFFF")
-        celula.fill = openpyxl.styles.PatternFill("solid", fgColor="17365D")
-    for letra, largura in zip("ABCDEFGHIJKLM", (40, 18, 22, 30, 18, 18, 23, 18, 23, 16, 45, 40, 40)):
-        aba.column_dimensions[letra].width = largura
-    for indice in range(14, len(cabecalhos) + 1):
-        aba.column_dimensions[openpyxl.utils.get_column_letter(indice)].width = 25
+        for descricao in ("P&B", "Cor nível 1", "Cor nível 2", "Cor nível 3"):
+            cabecalhos.extend([f"{descricao} inicial", f"{descricao} final", f"{descricao} impressões", f"{descricao} situação"])
+        aba.append(cabecalhos)
+        for item in itens_aba:
+            linha = [
+                texto_planilha(item["nome"]), texto_planilha(item["grupo"]),
+                texto_planilha(item["patrimonio"]), texto_planilha(item["modelo"]),
+                texto_planilha(item["ip"]), item["contador_inicial"], item["coletado_inicial"],
+                item["contador_final"], item["coletado_final"], item["impressoes"],
+                texto_planilha(item["situacao"]), texto_planilha(item["erro_inicial"]),
+                texto_planilha(item["erro_final"]),
+                "Sim" if item["cor_aplicavel"] else "Não",
+                item["cor_coletado_inicial"], item["cor_coletado_final"],
+                texto_planilha(item["cor_erro_inicial"]), texto_planilha(item["cor_erro_final"]),
+            ]
+            for chave in ("preto_branco", "nivel_1", "nivel_2", "nivel_3"):
+                categoria = item["categorias_cor"][chave]
+                linha.extend([
+                    categoria["inicial"], categoria["final"], categoria["impressoes"],
+                    texto_planilha(categoria["situacao"] if item["cor_aplicavel"] else "Não disponível"),
+                ])
+            aba.append(linha)
+        aba.freeze_panes = "A6"
+        aba.auto_filter.ref = f"A5:{openpyxl.utils.get_column_letter(len(cabecalhos))}{max(5, aba.max_row)}"
+        for celula in aba[5]:
+            celula.font = openpyxl.styles.Font(bold=True, color="FFFFFF")
+            celula.fill = openpyxl.styles.PatternFill("solid", fgColor="17365D")
+        for letra, largura in zip("ABCDEFGHIJKLM", (40, 18, 22, 30, 18, 18, 23, 18, 23, 16, 45, 40, 40)):
+            aba.column_dimensions[letra].width = largura
+        for indice in range(14, len(cabecalhos) + 1):
+            aba.column_dimensions[openpyxl.utils.get_column_letter(indice)].width = 25
+
+    planilha = openpyxl.Workbook()
+    aba_todas = planilha.active
+    preencher_aba(aba_todas, "Todas", dados["itens"])
+
+    for nome_pasta in ("Saúde", "Tesouro", "Educação"):
+        itens_pasta = [item for item in dados["itens"] if item.get("pasta") == nome_pasta]
+        aba_pasta = planilha.create_sheet(title=nome_pasta)
+        preencher_aba(aba_pasta, nome_pasta, itens_pasta)
+
+    pasta_solicitada = request.args.get("pasta", "").strip()
+    if pasta_solicitada in planilha.sheetnames:
+        planilha.active = planilha[pasta_solicitada]
+    else:
+        planilha.active = aba_todas
+
     arquivo = BytesIO()
     planilha.save(arquivo)
     planilha.close()
